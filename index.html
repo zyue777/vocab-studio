@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="editorial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Vocab Studio" />
+  <meta name="theme-color" content="#FBF8F3" id="theme-color-meta" />
+  <title>Vocab Studio · 每日语块卡片</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23234E43'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-size='34' fill='%23FBF8F3' font-weight='bold'%3EV%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root, [data-theme="editorial"] {
+      --bg: #FBF8F3;
+      --bg-mesh: radial-gradient(circle at 12% 10%, rgba(217, 160, 114, 0.14), transparent 42%),
+                 radial-gradient(circle at 88% 85%, rgba(46, 111, 94, 0.10), transparent 45%);
+      --card: #FFFFFF;
+      --card-soft: #F6F1E9;
+      --ink: #1F2421;
+      --ink-2: #4A514C;
+      --muted: #848B85;
+      --border: #EAE2D6;
+      --primary: #234E43;
+      --primary-hover: #1B3E35;
+      --primary-soft: #E9F3EF;
+      --accent: #C46B48;
+      --accent-soft: #FDF1EC;
+      --pro-bg: #EAF1F8;
+      --pro-ink: #1F4E79;
+      --casual-bg: #FCF2E3;
+      --casual-ink: #9A5513;
+      --mark-bg: #FBE9B7;
+      --mark-ink: #1F2421;
+      --success: #236B52;
+      --success-soft: #E7F5EE;
+      --danger: #B84242;
+      --danger-soft: #FCECEC;
+      --shadow-card: 0 10px 30px -10px rgba(45, 35, 20, 0.08), 0 2px 6px rgba(45, 35, 20, 0.04);
+      --shadow-btn: 0 4px 12px rgba(35, 78, 67, 0.18);
+      --radius: 22px;
+    }
+
+    [data-theme="terminal"] {
+      --bg: #0B1220;
+      --bg-mesh: radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.12), transparent 42%),
+                 radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.10), transparent 45%);
+      --card: #131D31;
+      --card-soft: #1A2742;
+      --ink: #F1F5F9;
+      --ink-2: #CBD5E1;
+      --muted: #7F92B0;
+      --border: #243352;
+      --primary: #38BDF8;
+      --primary-hover: #0EA5E9;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --pro-bg: rgba(99, 102, 241, 0.18);
+      --pro-ink: #A5B4FC;
+      --casual-bg: rgba(245, 158, 11, 0.16);
+      --casual-ink: #FCD34D;
+      --mark-bg: rgba(56, 189, 248, 0.25);
+      --mark-ink: #E0F2FE;
+      --success: #34D399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --danger: #FB7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --shadow-card: 0 18px 40px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.03);
+      --shadow-btn: 0 4px 16px rgba(56, 189, 248, 0.22);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: var(--bg-mesh);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: var(--shadow-btn);
+    }
+    [data-theme="terminal"] .brand-mark { color: #0B1220; }
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .sync-dot.live { background: var(--success); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .progress-track {
+      height: 7px;
+      background: var(--card-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .streak-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .stage-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .vocab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 22px 22px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      overflow: hidden;
+    }
+    .vocab-card.card-enter {
+      animation: cardSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .vocab-card.flash-success {
+      box-shadow: 0 0 0 2px var(--success), var(--shadow-card);
+    }
+    .vocab-card.flash-miss {
+      animation: gentleShake 0.34s ease;
+      box-shadow: 0 0 0 2px var(--danger), var(--shadow-card);
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .badge-pro { background: var(--pro-bg); color: var(--pro-ink); }
+    .badge-casual { background: var(--casual-bg); color: var(--casual-ink); }
+    .badge-leech { background: var(--danger-soft); color: var(--danger); }
+    .stage-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .s-dot.filled { background: var(--primary); }
+
+    .term-title {
+      font-family: Georgia, "Times New Roman", "Songti SC", serif;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .phonetic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .phonetic {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .audio-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .audio-btn {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .audio-btn:hover, .audio-btn.speaking {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .cambridge-link {
+      text-decoration: none;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 5px 6px;
+    }
+    .cambridge-link:hover { color: var(--primary); }
+
+    .sentence-box {
+      background: var(--card-soft);
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .sentence-en {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+    .sentence-en mark {
+      background: var(--mark-bg);
+      color: var(--mark-ink);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    .sentence-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .breakdown-drawer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      opacity: 0;
+    }
+    .breakdown-drawer.open {
+      max-height: 600px;
+      opacity: 1;
+    }
+    .breakdown-inner {
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .anchor-banner {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .dim-item {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 8px;
+    }
+    .dim-label {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 12px;
+      padding-top: 2px;
+    }
+
+    .action-dock {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .btn-miss, .btn-pass {
+      border: none;
+      border-radius: 16px;
+      padding: 15px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-miss:active, .btn-pass:active { transform: scale(0.97); }
+    .btn-miss {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .btn-pass {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-btn);
+    }
+    [data-theme="terminal"] .btn-pass { color: #0B1220; }
+    .btn-sub {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.82;
+    }
+
+    .quiz-subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .quiz-prompt {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--ink);
+      margin: 8px 0 10px;
+    }
+    .blank-slot {
+      display: inline-block;
+      min-width: 96px;
+      border-bottom: 2px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+      padding: 0 6px;
+    }
+    .quiz-hint {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .opt-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .opt-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .spell-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .spell-input {
+      flex: 1;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--ink);
+      font-size: 16px;
+      font-family: Georgia, serif;
+      outline: none;
+    }
+    .spell-input:focus { border-color: var(--primary); }
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--success-soft); color: var(--success); }
+    .quiz-feedback.no { background: var(--danger-soft); color: var(--danger); }
+
+    .complete-card {
+      text-align: center;
+      padding: 28px 22px;
+    }
+    .trophy {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+    .complete-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .stat-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .micro-box {
+      text-align: left;
+      margin: 12px 0 8px;
+    }
+    .micro-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--ink);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .micro-input:focus { border-color: var(--primary); }
+    .full-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 9px;
+      transition: transform 0.12s ease;
+    }
+    .full-btn:active { transform: scale(0.98); }
+    .full-btn.primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-btn);
+    }
+    [data-theme="terminal"] .full-btn.primary { color: #0B1220; }
+    .full-btn.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .full-btn.secondary {
+      background: var(--card-soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin: 12px 0 6px;
+    }
+    .text-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+    .helper-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 6px 0 0;
+    }
+    .code-snippet {
+      background: #0f172a;
+      color: #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 11.5px;
+      font-family: ui-monospace, Menlo, monospace;
+      max-height: 150px;
+      overflow: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .nav-arrow {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+    .nav-arrow:disabled { opacity: 0.35; cursor: default; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">V</div>
+      <div class="brand-text">
+        <h1>Vocab Studio</h1>
+        <div class="brand-sub">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">演示模式 · 今日队列前 10 词</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="refresh-btn" title="刷新今日队列">🔄</button>
+      <button class="icon-btn" id="theme-toggle" title="切换视觉主题">🌙 深蓝</button>
+      <button class="icon-btn" id="settings-open" title="连接 Google Sheet">⚙️</button>
+    </div>
+  </header>
+
+  <div class="metrics">
+    <div class="progress-wrap">
+      <div class="progress-labels">
+        <span id="progress-text">今日进度 0 / 10</span>
+        <span id="vocab-total-text">底库 79 词</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <div class="streak-pill">🔥 <span id="streak-count">1</span> 天</div>
+  </div>
+
+  <div class="mode-switch">
+    <button class="mode-btn active" data-mode="study">🌅 晨间词块卡片</button>
+    <button class="mode-btn" data-mode="quiz">⚡ 午间主动提取</button>
+  </div>
+
+  <main class="stage-area" id="stage-area"></main>
+</div>
+
+<div class="modal-backdrop" id="settings-modal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2>连接 Vocab_Tracker 实时同步</h2>
+      <button class="icon-btn" id="settings-close">✕</button>
+    </div>
+    <p class="helper-text" style="margin-top:0;">
+      把 Google Apps Script 部署为 Web 应用后，将链接粘贴到下方，即可实时拉取 <code>Today_Queue</code>（含完整四维中文解读），并在刷卡或完结时自动回写 <code>Vocab</code> 记忆曲线与 <code>Daily_Log</code>。
+    </p>
+
+    <label class="field-label" for="api-url-input">Google Apps Script Web App URL</label>
+    <input type="url" id="api-url-input" class="text-input" placeholder="https://script.google.com/macros/s/xxxx/exec" />
+    <p class="helper-text">留空则保持离线演示模式（已预载你今日队列的真实 10 词）。</p>
+
+    <button class="full-btn primary" id="save-api-btn">保存并立即拉取今日 10 词</button>
+    <button class="full-btn secondary" id="reset-demo-btn">重置本轮练习进度</button>
+
+    <label class="field-label" style="margin-top:18px;">一键复制后端接口 v2（贴到 Sheet → 扩展程序 → Apps Script）</label>
+    <button class="full-btn secondary" id="copy-gas-btn" style="margin-top:4px;">📋 复制 Apps Script v2 完整代码</button>
+    <div class="code-snippet" id="gas-preview"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW_DEMO_DECK = [{"term": "broad-based sell-off", "phonetic": "/ˌbrɔːd beɪst ˈsel ɒf/", "cn_anchor": "普跌抛售", "example": "A sudden spike in bond yields triggered a broad-based sell-off across Asian equities.", "notes": "[商务/专业] 句意：美债收益率骤升引发了亚洲股市的普跌抛售。｜词组：trigger a sell-off（引发抛售）；across equities（波及整个股市）｜语法：主谓宾结构，across 介词短语表波及范围｜生词：spike（骤升）；yield（收益率）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "read-through", "phonetic": "/ˈriːd θruː/", "cn_anchor": "传导/映射", "example": "Weaker Q3 guidance from upstream dairy farms has a negative read-through for downstream margins.", "notes": "[商务/专业] 句意：上游牧场偏弱的三季度指引对下游利润率构成负面传导。｜词组：have a negative read-through for...（对……有负面映射）｜语法：from upstream... 作后置定语修饰 guidance｜生词：guidance（业绩指引）；margin（利润率）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "read-across", "phonetic": "/ˈriːd əˌkrɒs/", "cn_anchor": "交叉印证/传导", "example": "Analysts saw little positive read-across from peer results given the regional demand gap.", "notes": "[商务/专业] 句意：鉴于地区需求分化，分析师认为同行财报几乎没有正面交叉印证。｜词组：see little read-across from...（从……看不到多少传导）｜语法：given + 名词作介词短语表“鉴于/考虑到”｜生词：peer（同业可比公司）；regional（地区的）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "catalyst", "phonetic": "/ˈkætəlɪst/", "cn_anchor": "催化剂/关键节点", "example": "Faster herd liquidation could be the key catalyst that flips raw milk prices upward.", "notes": "[商务/专业] 句意：更快的去产能出清可能是推动原奶价格拐头向上的关键催化剂。｜词组：key catalyst（核心催化剂）；flip upward（拐头向上）｜语法：that 引导定语从句修饰 catalyst｜生词：herd liquidation（存栏去化/去产能）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "in line with consensus", "phonetic": "/ɪn laɪn wɪð kənˈsensəs/", "cn_anchor": "符合一致预期", "example": "Core underwriting profit came in broadly in line with consensus despite higher catastrophe claims.", "notes": "[商务/专业] 句意：尽管巨灾赔付上升，核心承保利润大体符合市场一致预期。｜词组：come in in line with...（公布结果符合……）｜语法：despite + 名词短语表让步（“尽管”）｜生词：underwriting（承保）；catastrophe claims（巨灾赔付）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "latency", "phonetic": "/ˈleɪtənsi/", "cn_anchor": "延迟", "example": "Switching to a local node cut API latency in half during market open.", "notes": "[商务/技术] 句意：切到就近节点后，开盘时段的接口延迟直接减半。｜词组：cut sth in half（把……减半）；market open（开盘）｜语法：动名词短语 Switching to... 作主语，谓语用 cut 过去式｜生词：node（网络节点）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "batch sync", "phonetic": "/bætʃ sɪŋk/", "cn_anchor": "批量同步", "example": "Running a nightly batch sync keeps our research sheets updated without hitting rate limits.", "notes": "[商务/技术] 句意：跑每晚批量同步既能保持研报表更新，又不会触发接口限流。｜词组：hit rate limits（触发频次限制）；keep sth updated（保持更新）｜语法：动名词 Running... 作主语；without + 动名词作方式状语｜生词：nightly（每晚的）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "bioavailability", "phonetic": "/ˌbaɪəʊəˌveɪləˈbɪləti/", "cn_anchor": "生物利用度", "example": "Chelated minerals usually offer higher bioavailability than cheaper inorganic forms.", "notes": "[专业/营养] 句意：螯合矿物质的生物利用度通常高于更便宜的无机形态。｜词组：offer higher... than...（提供比……更高的……）｜语法：比较级结构，forms 指代上文矿物质形态避免重复｜生词：chelated（螯合的）；inorganic（无机的）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "rip-off", "phonetic": "/ˈrɪp ɒf/", "cn_anchor": "智商税/坑钱货", "example": "Charging 200 dollars for a basic airport transfer is a total rip-off.", "notes": "[口语/非正式] 句意：普通机场接送收 200 美元简直是坑钱智商税。｜词组：a total rip-off（彻头彻尾的坑货），正式书面用 overpriced / poor value 替代｜语法：动名词短语 Charging... 作主语，谓语用单数 is｜生词：transfer（接驳/接送）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}, {"term": "take it with a pinch of salt", "phonetic": "/teɪk ɪt wɪð ə pɪntʃ əv sɔːlt/", "cn_anchor": "持保留态度/打折看待", "example": "Management's rosy full-year outlook sounds tempting, so I'd take it with a pinch of salt.", "notes": "[口语/非正式] 句意：管理层乐观的全年展望听着诱人，但我会先打个折看。｜词组：英式常用 pinch（美式常说 grain），正式场合用 treat with caution｜语法：I'd = I would 表委婉个人倾向｜生词：rosy（过于乐观的）；tempting（诱人的）", "srs_stage": 0, "wrong_count": 0, "status": "Active"}];
+const GAS_CODE = "/**\n * Vocab_Tracker \u65e0\u670d\u52a1\u5668\u8bfb\u5199\u63a5\u53e3 v2 (Google Apps Script)\n * \u7279\u6027\uff1a\n * - doGet: \u62c9\u53d6 Today_Queue \u4eca\u65e5\u9501\u5b9a 10 \u8bcd + \u8bcd\u5e93\u603b\u91cf/\u638c\u63e1\u6570/\u8fde\u7eed\u6253\u5361\u5929\u6570\n * - doPost (action: 'review'): \u6309 SRS \u66f2\u7ebf (1/2/4/7/15/30 \u5929\uff0c\u7b54\u9519\u56de\u9000 2 \u7ea7\uff0c\u9519>=3\u6b21\u6807 Leech) \u5b9e\u65f6\u56de\u5199 Vocab \u8868\n * - doPost (action: 'log_session'): \u4e25\u683c\u6267\u884c\u300c1 \u5929 1 \u884c\u300d\u9632\u5197\u4f59\u89c4\u5219\uff0c\u5f53\u65e5\u5df2\u6709\u65e5\u5fd7\u5219\u539f\u5730\u66f4\u65b0\uff0c\u65e0\u5219\u8ffd\u52a0\n *\n * \u90e8\u7f72\u6b65\u9aa4\uff1a\n * 1. \u6253\u5f00 Google Sheet\u300cVocab_Tracker\u300d\u2192 \u9876\u90e8\u83dc\u5355\u300c\u6269\u5c55\u7a0b\u5e8f\u300d\u2192\u300cApps Script\u300d\n * 2. \u6e05\u7a7a\u9ed8\u8ba4\u4ee3\u7801\uff0c\u7c98\u8d34\u672c\u6587\u4ef6\u5168\u90e8\u5185\u5bb9\u5e76\u4fdd\u5b58 (Ctrl+S / Cmd+S)\n * 3. \u53f3\u4e0a\u89d2\u70b9\u51fb\u300c\u90e8\u7f72\u300d\u2192\u300c\u65b0\u5efa\u90e8\u7f72\u300d\u2192 \u7c7b\u578b\u9009\u300cWeb \u5e94\u7528\u300d\n *    - \u6267\u884c\u8eab\u4efd\uff1a\u6211 (Me)\n *    - \u8c01\u53ef\u4ee5\u8bbf\u95ee\uff1a\u4efb\u4f55\u4eba (Anyone)\n * 4. \u70b9\u51fb\u90e8\u7f72\u5e76\u6388\u6743\uff0c\u590d\u5236\u751f\u6210\u7684 Web \u5e94\u7528 URL\uff0c\u7c98\u8d34\u5230 Vocab Studio \u53f3\u4e0a\u89d2 \u2699\ufe0f \u8bbe\u7f6e\u4e2d\u5373\u53ef\u5b9e\u65f6\u540c\u6b65\uff01\n */\n\nconst SRS_INTERVALS = [1, 2, 4, 7, 15, 30];\n\nfunction doGet(e) {\n  try {\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n    const queueSheet = ss.getSheetByName('Today_Queue');\n    const vocabSheet = ss.getSheetByName('Vocab');\n    const logSheet = ss.getSheetByName('Daily_Log');\n\n    const queue = [];\n    if (queueSheet && queueSheet.getLastRow() >= 2) {\n      const rows = queueSheet.getRange(2, 1, queueSheet.getLastRow() - 1, 8).getValues();\n      rows.forEach(r => {\n        if (r[0] && String(r[0]).trim() !== '') {\n          queue.push({\n            term: String(r[0]).trim(),\n            cn_anchor: String(r[1] || '').trim(),\n            example: String(r[2] || '').trim(),\n            notes: String(r[3] || '').trim(),\n            srs_stage: Number(r[4] || 0),\n            next_review: formatDateValue(r[5]),\n            wrong_count: Number(r[6] || 0),\n            status: String(r[7] || 'Active').trim()\n          });\n        }\n      });\n    }\n\n    let totalTerms = 0;\n    let masteredCount = 0;\n    if (vocabSheet && vocabSheet.getLastRow() >= 2) {\n      const vRows = vocabSheet.getRange(2, 1, vocabSheet.getLastRow() - 1, 11).getValues();\n      vRows.forEach(r => {\n        if (r[0] && String(r[0]).trim() !== '') {\n          totalTerms++;\n          if (String(r[10] || '').trim() === 'Mastered') masteredCount++;\n        }\n      });\n    }\n\n    let streak = 0;\n    if (logSheet && logSheet.getLastRow() >= 2) {\n      const logDates = logSheet.getRange(2, 1, logSheet.getLastRow() - 1, 1).getValues()\n        .map(r => formatDateValue(r[0]))\n        .filter(Boolean);\n      const uniqueDates = Array.from(new Set(logDates)).sort().reverse();\n      streak = computeStreak(uniqueDates);\n    }\n\n    return jsonResponse({\n      ok: true,\n      today: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'),\n      stats: { totalTerms, masteredCount, streak },\n      queue\n    });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.message });\n  }\n}\n\nfunction doPost(e) {\n  try {\n    const payload = JSON.parse(e.postData.contents);\n    const ss = SpreadsheetApp.getActiveSpreadsheet();\n    const vocabSheet = ss.getSheetByName('Vocab');\n    if (!vocabSheet) throw new Error('\u672a\u627e\u5230 Vocab \u6807\u7b7e\u9875');\n\n    const action = payload.action || 'review';\n    const today = new Date();\n    const tz = Session.getScriptTimeZone();\n\n    if (action === 'review' && payload.term) {\n      const target = String(payload.term).trim().toLowerCase();\n      const passed = Boolean(payload.passed);\n      const lastRow = vocabSheet.getLastRow();\n      const terms = vocabSheet.getRange(2, 1, lastRow - 1, 11).getValues();\n\n      for (let i = 0; i < terms.length; i++) {\n        if (String(terms[i][0]).trim().toLowerCase() === target) {\n          const rowIndex = i + 2;\n          let stage = Number(terms[i][7] || 0);\n          let wrongCount = Number(terms[i][9] || 0);\n          let status = String(terms[i][10] || 'Active').trim();\n          let addDays = 1;\n\n          if (passed) {\n            addDays = SRS_INTERVALS[Math.min(stage, SRS_INTERVALS.length - 1)];\n            if (stage >= 5) {\n              status = 'Mastered';\n            } else {\n              stage = stage + 1;\n              if (status === 'Leech' && stage >= 3) status = 'Active';\n            }\n          } else {\n            wrongCount = wrongCount + 1;\n            stage = Math.max(0, stage - 2);\n            addDays = stage === 0 ? 1 : SRS_INTERVALS[Math.min(stage - 1, SRS_INTERVALS.length - 1)];\n            if (wrongCount >= 3) status = 'Leech';\n          }\n\n          const nextDate = new Date(today.getTime() + addDays * 24 * 60 * 60 * 1000);\n          const nextDateStr = Utilities.formatDate(nextDate, tz, 'yyyy-MM-dd');\n\n          // \u5199\u5165\u6807\u51c6 Date \u5bf9\u8c61\u4ee5\u4fdd\u8bc1 QUERY date \u6bd4\u8f83\u51c6\u786e\n          const nextDateObj = new Date(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate());\n          vocabSheet.getRange(rowIndex, 8, 1, 4).setValues([[stage, nextDateObj, wrongCount, status]]);\n          vocabSheet.getRange(rowIndex, 9).setNumberFormat('yyyy-mm-dd');\n\n          return jsonResponse({\n            ok: true,\n            term: terms[i][0],\n            srs_stage: stage,\n            next_review: nextDateStr,\n            wrong_count: wrongCount,\n            status\n          });\n        }\n      }\n      return jsonResponse({ ok: false, error: '\u672a\u5728 Vocab \u8868\u4e2d\u627e\u5230\u8bcd\u6761: ' + payload.term });\n    }\n\n    if (action === 'log_session') {\n      const logSheet = ss.getSheetByName('Daily_Log');\n      if (!logSheet) throw new Error('\u672a\u627e\u5230 Daily_Log \u6807\u7b7e\u9875');\n      const todayStr = Utilities.formatDate(today, tz, 'yyyy-MM-dd');\n      const todayDateObj = new Date(today.getFullYear(), today.getMonth(), today.getDate());\n      const rowData = [\n        todayDateObj,\n        payload.queue_10 || '',\n        payload.passed || '',\n        payload.missed || '',\n        payload.micro_output || '',\n        payload.weak_pattern || 'Vocab Studio \u5361\u7247\u6253\u5361',\n        payload.next_focus || ''\n      ];\n\n      // \u4e25\u683c\u300c1 \u5929 1 \u884c\u300d\uff1a\u82e5\u5f53\u65e5\u5df2\u6709\u8bb0\u5f55\u5219\u8986\u76d6\u66f4\u65b0\n      const lastRow = logSheet.getLastRow();\n      let updatedRow = -1;\n      if (lastRow >= 2) {\n        const existingDates = logSheet.getRange(2, 1, lastRow - 1, 1).getValues();\n        for (let i = existingDates.length - 1; i >= 0; i--) {\n          if (formatDateValue(existingDates[i][0]) === todayStr) {\n            updatedRow = i + 2;\n            break;\n          }\n        }\n      }\n\n      if (updatedRow > 0) {\n        logSheet.getRange(updatedRow, 1, 1, 7).setValues([rowData]);\n        logSheet.getRange(updatedRow, 1).setNumberFormat('yyyy-mm-dd');\n      } else {\n        logSheet.appendRow(rowData);\n        logSheet.getRange(logSheet.getLastRow(), 1).setNumberFormat('yyyy-mm-dd');\n      }\n      return jsonResponse({ ok: true, logged: todayStr, mode: updatedRow > 0 ? 'updated' : 'appended' });\n    }\n\n    return jsonResponse({ ok: false, error: '\u672a\u77e5 action' });\n  } catch (err) {\n    return jsonResponse({ ok: false, error: err.message });\n  }\n}\n\nfunction formatDateValue(val) {\n  if (!val) return '';\n  if (val instanceof Date) {\n    return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');\n  }\n  return String(val).slice(0, 10);\n}\n\nfunction computeStreak(sortedDescDates) {\n  if (!sortedDescDates.length) return 0;\n  let streak = 0;\n  const tz = Session.getScriptTimeZone();\n  let cursor = new Date();\n  const todayStr = Utilities.formatDate(cursor, tz, 'yyyy-MM-dd');\n  if (sortedDescDates[0] !== todayStr) {\n    cursor = new Date(cursor.getTime() - 86400000);\n  }\n  for (let i = 0; i < sortedDescDates.length; i++) {\n    const expected = Utilities.formatDate(cursor, tz, 'yyyy-MM-dd');\n    if (sortedDescDates[i] === expected) {\n      streak++;\n      cursor = new Date(cursor.getTime() - 86400000);\n    } else {\n      break;\n    }\n  }\n  return streak;\n}\n\nfunction jsonResponse(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n";
+const SRS_DAYS = [1, 2, 4, 7, 15, 30];
+
+let state = {
+  theme: localStorage.getItem('vs_theme') || 'editorial',
+  apiUrl: localStorage.getItem('vs_api_url') || '',
+  mode: 'study',
+  quizSubmode: 'cloze',
+  deck: [],
+  idx: 0,
+  drawerOpen: false,
+  results: {},
+  stats: { totalTerms: 79, masteredCount: 0, streak: Number(localStorage.getItem('vs_streak') || 1) },
+  quizAnswered: false,
+  isLive: false,
+  logSaved: false
+};
+
+// ============== SMART 4-DIMENSIONAL NOTES PARSER ==============
+function parseStructuredNotes(rawNotes, cnAnchor) {
+  const text = String(rawNotes || '').trim();
+  let register = 'pro';
+  let registerLabel = '商务 / 专业';
+
+  const regMatch = text.match(/^\[([^\]]+)\]/);
+  let body = text;
+  if (regMatch) {
+    const tag = regMatch[1].trim();
+    body = text.slice(regMatch[0].length).trim();
+    if (/口语|非正式|informal|casual/i.test(tag)) {
+      register = 'casual';
+      registerLabel = tag;
+    } else {
+      register = 'pro';
+      registerLabel = tag;
+    }
+  } else if (/口语|非正式|informal|casual/i.test(text)) {
+    register = 'casual';
+    registerLabel = '口语 / 非正式';
+  }
+
+  let translation = '';
+  let phrases = '';
+  let grammar = '';
+  let extra_vocab = '';
+
+  const parts = body.split(/[｜|]/).map(p => p.trim()).filter(Boolean);
+  let matchedStructured = false;
+
+  parts.forEach(p => {
+    if (/^句意[:：]/.test(p)) {
+      translation = p.replace(/^句意[:：]\s*/, '').trim();
+      matchedStructured = true;
+    } else if (/^词组[:：]/.test(p)) {
+      phrases = p.replace(/^词组[:：]\s*/, '').trim();
+      matchedStructured = true;
+    } else if (/^语法[:：]/.test(p)) {
+      grammar = p.replace(/^语法[:：]\s*/, '').trim();
+      matchedStructured = true;
+    } else if (/^生词[:：]/.test(p)) {
+      extra_vocab = p.replace(/^生词[:：]\s*/, '').trim();
+      matchedStructured = true;
+    }
+  });
+
+  if (!matchedStructured) {
+    phrases = body || '暂无备注（晚间复盘时可由 Gemini 自动补齐）。';
+    translation = cnAnchor ? `核心锚点：${cnAnchor}` : '';
+  }
+
+  return { register, registerLabel, translation, phrases, grammar, extra_vocab };
+}
+
+function normalizeItem(item) {
+  const parsed = parseStructuredNotes(item.notes, item.cn_anchor);
+  return {
+    term: String(item.term || '').trim(),
+    phonetic: item.phonetic || '',
+    cn_anchor: item.cn_anchor || '（待补充中文锚点）',
+    register: parsed.register,
+    registerLabel: parsed.registerLabel,
+    example: item.example || `Review how "${item.term}" fits into your real market or daily context today.`,
+    translation: parsed.translation,
+    phrases: parsed.phrases,
+    grammar: parsed.grammar,
+    extra_vocab: parsed.extra_vocab,
+    raw_notes: item.notes || '',
+    srs_stage: Number(item.srs_stage || 0),
+    wrong_count: Number(item.wrong_count || 0),
+    status: item.status || 'Active'
+  };
+}
+
+// ============== INIT ==============
+function init() {
+  applyTheme(state.theme);
+  document.getElementById('gas-preview').textContent = GAS_CODE;
+  document.getElementById('api-url-input').value = state.apiUrl;
+  bindEvents();
+  if (state.apiUrl) {
+    fetchLiveDeck();
+  } else {
+    loadDemoDeck();
+  }
+}
+
+function bindEvents() {
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    state.theme = state.theme === 'editorial' ? 'terminal' : 'editorial';
+    localStorage.setItem('vs_theme', state.theme);
+    applyTheme(state.theme);
+  });
+
+  document.getElementById('refresh-btn').addEventListener('click', () => {
+    if (state.apiUrl) {
+      fetchLiveDeck();
+    } else {
+      loadDemoDeck();
+      showToast('当前为离线演示模式，点 ⚙️ 绑定表格链接可实时同步');
+    }
+  });
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      state.quizAnswered = false;
+      state.drawerOpen = false;
+      render();
+    });
+  });
+
+  const modal = document.getElementById('settings-modal');
+  document.getElementById('settings-open').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('settings-close').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+  document.getElementById('save-api-btn').addEventListener('click', () => {
+    const url = document.getElementById('api-url-input').value.trim();
+    state.apiUrl = url;
+    localStorage.setItem('vs_api_url', url);
+    modal.classList.remove('open');
+    if (url) {
+      fetchLiveDeck();
+    } else {
+      loadDemoDeck();
+      showToast('已切换回离线演示模式');
+    }
+  });
+
+  document.getElementById('reset-demo-btn').addEventListener('click', () => {
+    state.results = {};
+    state.idx = 0;
+    state.drawerOpen = false;
+    state.quizAnswered = false;
+    state.logSaved = false;
+    modal.classList.remove('open');
+    render();
+    showToast('已重置本轮进度');
+  });
+
+  document.getElementById('copy-gas-btn').addEventListener('click', () => {
+    navigator.clipboard.writeText(GAS_CODE).then(() => showToast('Apps Script v2 代码已复制 ✓'));
+  });
+}
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const btn = document.getElementById('theme-toggle');
+  const meta = document.getElementById('theme-color-meta');
+  if (t === 'editorial') {
+    btn.textContent = '🌙 深蓝';
+    meta.content = '#FBF8F3';
+  } else {
+    btn.textContent = '☀️ 奶油';
+    meta.content = '#0B1220';
+  }
+}
+
+function loadDemoDeck() {
+  state.isLive = false;
+  state.deck = RAW_DEMO_DECK.map(normalizeItem);
+  state.idx = 0;
+  state.results = {};
+  state.logSaved = false;
+  updateSyncBadge(false, '演示模式 · 今日队列前 10 词');
+  render();
+}
+
+async function fetchLiveDeck() {
+  updateSyncBadge(false, '正在同步 Vocab_Tracker...');
+  try {
+    const res = await fetch(state.apiUrl);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '返回异常');
+    state.isLive = true;
+    state.stats = data.stats || state.stats;
+    state.deck = (data.queue || []).map(normalizeItem);
+    state.idx = 0;
+    state.results = {};
+    state.logSaved = false;
+    updateSyncBadge(true, `已直连 Google Sheet · ${data.today || '今日队列'}`);
+    showToast(`已拉取今日 ${state.deck.length} 词 ✓`);
+    render();
+  } catch (err) {
+    console.error(err);
+    showToast('拉取失败，已退回演示模式：' + err.message);
+    loadDemoDeck();
+  }
+}
+
+function updateSyncBadge(live, text) {
+  const dot = document.getElementById('sync-dot');
+  dot.classList.toggle('live', live);
+  document.getElementById('sync-label').textContent = text;
+}
+
+// ============== SPEECH SYNTHESIS ==============
+function speakText(text, accent = 'en-GB', btnEl = null) {
+  if (!('speechSynthesis' in window)) {
+    showToast('当前浏览器不支持语音朗读');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = accent;
+  utter.rate = text.split(' ').length > 5 ? 0.94 : 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const matched = voices.find(v => v.lang.toLowerCase().startsWith(accent.toLowerCase()));
+  if (matched) utter.voice = matched;
+  if (btnEl) {
+    btnEl.classList.add('speaking');
+    utter.onend = () => btnEl.classList.remove('speaking');
+    utter.onerror = () => btnEl.classList.remove('speaking');
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+// ============== SRS RECORD & WRITE-BACK ==============
+async function recordResult(term, passed) {
+  const cardEl = document.querySelector('.vocab-card');
+  if (cardEl) {
+    cardEl.classList.add(passed ? 'flash-success' : 'flash-miss');
+  }
+
+  state.results[term] = passed ? 'pass' : 'miss';
+  const item = state.deck.find(d => d.term === term);
+
+  if (state.isLive && state.apiUrl) {
+    fetch(state.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'review', term, passed })
+    }).then(r => r.json()).then(res => {
+      if (res.ok && item) {
+        item.srs_stage = res.srs_stage;
+        item.wrong_count = res.wrong_count;
+        item.status = res.status;
+        showToast(passed ? `已回写 Sheet：下次复习 ${res.next_review}` : `已标记卡壳，明日优先重现`);
+      }
+    }).catch(() => showToast('离线记录成功（Sheet 回写待重试）'));
+  } else if (item) {
+    const days = passed ? SRS_DAYS[Math.min(item.srs_stage, 5)] : 1;
+    showToast(passed ? `✨ 秒懂！推进至 +${days} 天后复习` : `😅 已记为卡壳，明天优先重现`);
+  }
+
+  setTimeout(() => {
+    state.drawerOpen = false;
+    state.quizAnswered = false;
+    if (Object.keys(state.results).length >= state.deck.length) {
+      renderComplete();
+    } else {
+      let nextIdx = (state.idx + 1) % state.deck.length;
+      for (let step = 0; step < state.deck.length; step++) {
+        const cand = (state.idx + 1 + step) % state.deck.length;
+        if (!state.results[state.deck[cand].term]) {
+          nextIdx = cand;
+          break;
+        }
+      }
+      state.idx = nextIdx;
+      render();
+    }
+  }, 300);
+}
+
+async function writeDailyLogToSheet() {
+  if (!state.isLive || !state.apiUrl) {
+    showToast('请先点右上角 ⚙️ 绑定 Apps Script 链接');
+    return;
+  }
+  const passedList = Object.entries(state.results).filter(([,v]) => v === 'pass').map(([k]) => k);
+  const missedList = Object.entries(state.results).filter(([,v]) => v === 'miss').map(([k]) => k);
+  const allTerms = state.deck.map(d => d.term).join(', ');
+  const microEl = document.getElementById('micro-output-input');
+  const microVal = microEl ? microEl.value.trim() : '';
+
+  const btn = document.getElementById('write-log-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '正在写入 Daily_Log...'; }
+
+  try {
+    const res = await fetch(state.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'log_session',
+        queue_10: allTerms,
+        passed: passedList.join(', '),
+        missed: missedList.join(', '),
+        micro_output: microVal,
+        weak_pattern: missedList.length ? `卡壳 ${missedList.length} 词待晚间强化` : '今日 10 词全过',
+        next_focus: missedList.slice(0, 3).join(', ')
+      })
+    }).then(r => r.json());
+
+    if (res.ok) {
+      state.logSaved = true;
+      state.stats.streak = Math.max(1, Number(state.stats.streak || 0) + (res.mode === 'appended' ? 1 : 0));
+      updateMetrics();
+      if (btn) btn.textContent = `✅ 已写入 Daily_Log（${res.logged}）`;
+      showToast('今日课程日志已同步写入 Daily_Log ✓');
+    } else {
+      throw new Error(res.error || '写入失败');
+    }
+  } catch (err) {
+    if (btn) { btn.disabled = false; btn.textContent = '📤 重试写入 Daily_Log'; }
+    showToast('写入失败：' + err.message);
+  }
+}
+
+// ============== RENDERING ==============
+function updateMetrics() {
+  const total = state.deck.length || 10;
+  const done = Object.keys(state.results).length;
+  document.getElementById('progress-text').textContent = `今日进度 ${done} / ${total}`;
+  document.getElementById('vocab-total-text').textContent = `底库 ${state.stats.totalTerms || 79} 词`;
+  document.getElementById('streak-count').textContent = state.stats.streak || 1;
+  document.getElementById('progress-fill').style.width = `${Math.min(100, (done / total) * 100)}%`;
+}
+
+function render() {
+  updateMetrics();
+  if (!state.deck.length) {
+    document.getElementById('stage-area').innerHTML = `
+      <div class="vocab-card complete-card">
+        <div class="trophy">🌿</div>
+        <h2 style="margin:0 0 8px;">今日队列已清空</h2>
+        <p style="color:var(--muted);margin:0;">今天所有到期词条都已复习完毕，明天见！</p>
+      </div>`;
+    return;
+  }
+  if (Object.keys(state.results).length >= state.deck.length) {
+    renderComplete();
+    return;
+  }
+  if (state.mode === 'study') renderStudyCard();
+  else renderQuizCard();
+}
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightTerm(sentence, term) {
+  const re = new RegExp(`(${escapeRegex(term)})`, 'ig');
+  return sentence.replace(re, '<mark>$1</mark>');
+}
+
+function renderStageDots(stage) {
+  let html = '';
+  for (let i = 0; i < 5; i++) {
+    html += `<span class="s-dot ${i < stage ? 'filled' : ''}"></span>`;
+  }
+  return `<div class="stage-dots"><span>S${stage}</span>${html}</div>`;
+}
+
+function renderStudyCard() {
+  const item = state.deck[state.idx];
+  const regBadge = item.register === 'casual'
+    ? `<span class="badge badge-casual">${escapeHtml(item.registerLabel)}</span>`
+    : `<span class="badge badge-pro">${escapeHtml(item.registerLabel)}</span>`;
+  const leechBadge = item.status === 'Leech' || item.wrong_count >= 3
+    ? `<span class="badge badge-leech">🔥 顽固词</span>` : '';
+  const camUrl = `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(item.term.toLowerCase())}`;
+  const nextDays = SRS_DAYS[Math.min(item.srs_stage || 0, 5)];
+
+  document.getElementById('stage-area').innerHTML = `
+    <article class="vocab-card card-enter">
+      <div class="card-meta-row">
+        <div class="tag-group">${regBadge}${leechBadge}</div>
+        ${renderStageDots(item.srs_stage || 0)}
+      </div>
+
+      <h2 class="term-title">${escapeHtml(item.term)}</h2>
+
+      <div class="phonetic-row">
+        <span class="phonetic">${escapeHtml(item.phonetic || '点击右侧试听英/美音')}</span>
+        <div class="audio-controls">
+          <button class="audio-btn" onclick="speakText('${escapeJs(item.term)}', 'en-GB', this)">🇬🇧 英音</button>
+          <button class="audio-btn" onclick="speakText('${escapeJs(item.term)}', 'en-US', this)">🇺🇸 美音</button>
+          <a class="cambridge-link" href="${camUrl}" target="_blank" rel="noopener">词典↗</a>
+        </div>
+      </div>
+
+      <div class="sentence-box">
+        <p class="sentence-en">${highlightTerm(escapeHtml(item.example), item.term)}</p>
+        <div class="sentence-tools">
+          <button class="mini-btn" onclick="speakText('${escapeJs(item.example)}', 'en-GB', this)">🔊 朗读整句</button>
+          <button class="mini-btn" id="toggle-breakdown-btn" onclick="toggleBreakdown()">
+            ${state.drawerOpen ? '收起中文解读 ▲' : '展开四维中文解读 ▼'}
+          </button>
+        </div>
+
+        <div class="breakdown-drawer ${state.drawerOpen ? 'open' : ''}" id="breakdown-drawer">
+          <div class="breakdown-inner">
+            <div class="anchor-banner">📌 ${escapeHtml(item.cn_anchor)}</div>
+            ${item.translation ? `<div class="dim-item"><span class="dim-label">地道句意</span><span>${escapeHtml(item.translation)}</span></div>` : ''}
+            ${item.phrases ? `<div class="dim-item"><span class="dim-label">词组语域</span><span>${escapeHtml(item.phrases)}</span></div>` : ''}
+            ${item.grammar ? `<div class="dim-item"><span class="dim-label">语法拆解</span><span>${escapeHtml(item.grammar)}</span></div>` : ''}
+            ${item.extra_vocab ? `<div class="dim-item"><span class="dim-label">句内生词</span><span>${escapeHtml(item.extra_vocab)}</span></div>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="action-dock">
+        <button class="btn-miss" onclick="recordResult('${escapeJs(item.term)}', false)">
+          <span>😅 有点卡壳</span>
+          <span class="btn-sub">明天优先重现</span>
+        </button>
+        <button class="btn-pass" onclick="recordResult('${escapeJs(item.term)}', true)">
+          <span>✨ 秒懂记住</span>
+          <span class="btn-sub">推进至 +${nextDays} 天后</span>
+        </button>
+      </div>
+    </article>
+
+    <div class="nav-footer">
+      <button class="nav-arrow" onclick="shiftCard(-1)">← 上一词</button>
+      <span>第 ${state.idx + 1} / ${state.deck.length} 词</span>
+      <button class="nav-arrow" onclick="shiftCard(1)">跳过 →</button>
+    </div>
+  `;
+}
+
+function toggleBreakdown() {
+  state.drawerOpen = !state.drawerOpen;
+  const drawer = document.getElementById('breakdown-drawer');
+  const btn = document.getElementById('toggle-breakdown-btn');
+  if (drawer) drawer.classList.toggle('open', state.drawerOpen);
+  if (btn) btn.textContent = state.drawerOpen ? '收起中文解读 ▲' : '展开四维中文解读 ▼';
+}
+
+function shiftCard(delta) {
+  state.idx = (state.idx + delta + state.deck.length) % state.deck.length;
+  state.drawerOpen = false;
+  state.quizAnswered = false;
+  render();
+}
+
+function renderQuizCard() {
+  const item = state.deck[state.idx];
+  const maskedSentence = escapeHtml(item.example).replace(
+    new RegExp(escapeRegex(item.term), 'ig'),
+    `<span class="blank-slot" id="blank-slot">________</span>`
+  );
+
+  const others = state.deck.filter(d => d.term !== item.term);
+  const shuffledOthers = others.sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = [item, ...shuffledOthers].sort(() => Math.random() - 0.5);
+
+  const hintPattern = item.term.split(' ').map(w => w[0] + '_'.repeat(Math.max(1, w.length - 1))).join(' ');
+
+  let bodyHtml = '';
+  if (state.quizSubmode === 'cloze') {
+    bodyHtml = `
+      <p class="quiz-prompt">${maskedSentence}</p>
+      <p class="quiz-hint">💡 语境提示：${escapeHtml(item.translation || item.cn_anchor)}</p>
+      <div class="options-grid">
+        ${options.map(opt => `
+          <button class="opt-btn" onclick="checkOption(this, '${escapeJs(opt.term)}', '${escapeJs(item.term)}')">
+            <span>${escapeHtml(opt.term)}</span>
+            <span style="font-size:12px;color:var(--muted);font-family:sans-serif;">${opt.register === 'casual' ? '口语' : '专业'}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <div class="anchor-banner" style="margin-bottom:12px;">📌 中文锚点：${escapeHtml(item.cn_anchor)}</div>
+      <p class="quiz-hint" style="margin-bottom:8px;">首字母提示：<code style="font-size:15px;color:var(--primary);font-weight:700;">${escapeHtml(hintPattern)}</code></p>
+      <p class="quiz-hint">${escapeHtml(item.translation || '')}</p>
+      <div class="spell-input-row">
+        <input class="spell-input" id="spell-input" type="text" placeholder="输入英文词组..." autocomplete="off" autocorrect="off" autocapitalize="none" />
+        <button class="icon-btn" style="height:auto;padding:0 16px;background:var(--primary);color:#fff;border:none;" onclick="checkSpelling('${escapeJs(item.term)}')">检验</button>
+      </div>
+    `;
+  }
+
+  document.getElementById('stage-area').innerHTML = `
+    <article class="vocab-card card-enter">
+      <div class="quiz-subtabs">
+        <button class="chip-btn ${state.quizSubmode === 'cloze' ? 'active' : ''}" onclick="setQuizSub('cloze')">语境选词填空</button>
+        <button class="chip-btn ${state.quizSubmode === 'spell' ? 'active' : ''}" onclick="setQuizSub('spell')">看中文盲拼</button>
+      </div>
+      ${bodyHtml}
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+    </article>
+    <div class="nav-footer">
+      <button class="nav-arrow" onclick="shiftCard(-1)">← 上一题</button>
+      <span>测验第 ${state.idx + 1} / ${state.deck.length} 题</span>
+      <button class="nav-arrow" onclick="shiftCard(1)">跳过 →</button>
+    </div>
+  `;
+
+  const spellInput = document.getElementById('spell-input');
+  if (spellInput) {
+    spellInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkSpelling(item.term);
+    });
+  }
+}
+
+function setQuizSub(sub) {
+  state.quizSubmode = sub;
+  state.quizAnswered = false;
+  renderQuizCard();
+}
+
+function checkOption(btn, chosen, answer) {
+  if (state.quizAnswered) return;
+  state.quizAnswered = true;
+  const isRight = chosen.toLowerCase() === answer.toLowerCase();
+  const slot = document.getElementById('blank-slot');
+  if (slot) slot.textContent = answer;
+
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.firstElementChild.textContent.trim().toLowerCase() === answer.toLowerCase()) {
+      b.classList.add('correct');
+    }
+  });
+  if (!isRight) btn.classList.add('wrong');
+
+  const fb = document.getElementById('quiz-feedback');
+  const item = state.deck[state.idx];
+  fb.className = 'quiz-feedback show ' + (isRight ? 'ok' : 'no');
+  fb.innerHTML = isRight
+    ? `<strong>✓ 精准命中！</strong> ${escapeHtml(item.phrases || item.cn_anchor)}`
+    : `<strong>✕ 正确答案：${escapeHtml(answer)}</strong>（${escapeHtml(item.cn_anchor)}）<br>${escapeHtml(item.phrases || '')}`;
+
+  speakText(answer, 'en-GB');
+  setTimeout(() => recordResult(answer, isRight), isRight ? 1100 : 2100);
+}
+
+function checkSpelling(answer) {
+  if (state.quizAnswered) return;
+  const input = document.getElementById('spell-input');
+  const val = (input.value || '').trim().toLowerCase();
+  if (!val) return;
+  state.quizAnswered = true;
+
+  const isRight = val === answer.toLowerCase();
+  const fb = document.getElementById('quiz-feedback');
+  const item = state.deck[state.idx];
+  fb.className = 'quiz-feedback show ' + (isRight ? 'ok' : 'no');
+  fb.innerHTML = isRight
+    ? `<strong>✓ 拼写完美！</strong> ${escapeHtml(item.example)}`
+    : `<strong>✕ 正确答案：${escapeHtml(answer)}</strong><br>${escapeHtml(item.phrases || '')}`;
+
+  speakText(answer, 'en-GB');
+  setTimeout(() => recordResult(answer, isRight), isRight ? 1100 : 2200);
+}
+
+function renderComplete() {
+  updateMetrics();
+  const passedList = Object.entries(state.results).filter(([,v]) => v === 'pass').map(([k]) => k);
+  const missedList = Object.entries(state.results).filter(([,v]) => v === 'miss').map(([k]) => k);
+  const rate = Math.round((passedList.length / (state.deck.length || 1)) * 100);
+
+  const geminiPrompt = missedList.length
+    ? `今天 10 词在 Vocab Studio 已刷完！卡壳词：${missedList.join('、')}；其余全过。请给我 2 句最新财经真实语境并点评卡壳词，同步写入 Daily_Log。`
+    : `今天 10 词在 Vocab Studio 全过！请挑 2 个核心词给我出 2 句最新财经真实语境，并帮我记录到 Daily_Log。`;
+
+  document.getElementById('stage-area').innerHTML = `
+    <article class="vocab-card complete-card card-enter">
+      <div class="trophy">🏆</div>
+      <h2 style="margin:0 0 6px;font-family:Georgia,serif;font-size:24px;">Session Complete</h2>
+      <p style="margin:0;color:var(--muted);font-size:14px;">今天这 ${state.deck.length} 个语块已进入你的长期记忆轨</p>
+
+      <div class="complete-stats">
+        <div class="stat-box">
+          <div class="stat-val">${rate}%</div>
+          <div class="stat-lbl">掌握率</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">${passedList.length}</div>
+          <div class="stat-lbl">秒懂过关</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--accent);">${missedList.length}</div>
+          <div class="stat-lbl">明日重点</div>
+        </div>
+      </div>
+
+      ${missedList.length ? `<div class="anchor-banner" style="background:var(--danger-soft);color:var(--danger);justify-content:center;margin-bottom:10px;font-size:13px;">今日卡壳：${escapeHtml(missedList.join(' · '))}</div>` : ''}
+
+      <div class="micro-box">
+        <input class="micro-input" id="micro-output-input" type="text" placeholder="（可选）随手用今天 1 个词写半句微造句，一键存入日志..." />
+      </div>
+
+      ${state.isLive ? `
+        <button class="full-btn accent" id="write-log-btn" onclick="writeDailyLogToSheet()" ${state.logSaved ? 'disabled' : ''}>
+          ${state.logSaved ? '✅ 今日日志已写入 Daily_Log' : '📤 一键写入今日 Daily_Log'}
+        </button>` : ''}
+
+      <button class="full-btn primary" onclick="copyGeminiRecap('${escapeJs(geminiPrompt)}')">
+        📋 复制晚间复盘口令给 Gemini 老师
+      </button>
+      <button class="full-btn secondary" onclick="restartMissedOrAll(${missedList.length > 0})">
+        ${missedList.length ? '🔁 单独重刷卡壳的 ' + missedList.length + ' 个词' : '🔁 再来一轮午间提取测验'}
+      </button>
+    </article>
+  `;
+}
+
+function copyGeminiRecap(text) {
+  navigator.clipboard.writeText(text).then(() => showToast('复盘口令已复制，去 Gemini 粘贴即可 ✓'));
+}
+
+function restartMissedOrAll(onlyMissed) {
+  if (onlyMissed) {
+    const missedTerms = Object.entries(state.results).filter(([,v]) => v === 'miss').map(([k]) => k);
+    missedTerms.forEach(t => delete state.results[t]);
+    state.idx = state.deck.findIndex(d => missedTerms.includes(d.term));
+    if (state.idx < 0) state.idx = 0;
+  } else {
+    state.results = {};
+    state.idx = 0;
+    state.logSaved = false;
+    state.mode = 'quiz';
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'quiz'));
+  }
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeJs(s) {
+  return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
+}
+
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = () => {};
+}
+init();
+</script>
+</body>
+</html>
