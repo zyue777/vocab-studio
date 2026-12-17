@@ -2,7 +2,8 @@
 <html lang="zh-CN" data-theme="editorial">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="text-scale" content="scale" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Vocab Studio" />
@@ -38,6 +39,11 @@
       --shadow-card: 0 10px 30px -10px rgba(45, 35, 20, 0.08), 0 2px 6px rgba(45, 35, 20, 0.04);
       --shadow-btn: 0 4px 12px rgba(35, 78, 67, 0.18);
       --radius: 22px;
+      --fs: 1;
+    }
+
+    [data-font="large"] {
+      --fs: 1.18;
     }
 
     [data-theme="terminal"] {
@@ -90,6 +96,10 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: max-width 0.2s ease;
+    }
+    [data-font="large"] .app-shell {
+      max-width: 560px;
     }
 
     .topbar {
@@ -167,9 +177,19 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: transform 0.12s ease, background 0.2s ease;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
     .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    @media (max-width: 410px) {
+      .top-actions { gap: 4px; }
+      .icon-btn { padding: 0 8px; font-size: 12.5px; }
+      .theme-label { display: none; }
+    }
 
     .metrics {
       display: grid;
@@ -186,7 +206,7 @@
     .progress-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: calc(12px * var(--fs));
       color: var(--muted);
       font-weight: 600;
     }
@@ -231,7 +251,7 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: calc(13.5px * var(--fs));
       font-weight: 600;
       padding: 9px 10px;
       border-radius: 10px;
@@ -294,7 +314,7 @@
       flex-wrap: wrap;
     }
     .badge {
-      font-size: 11.5px;
+      font-size: calc(11.5px * var(--fs));
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
@@ -321,9 +341,9 @@
 
     .term-title {
       font-family: Georgia, "Times New Roman", "Songti SC", serif;
-      font-size: 30px;
+      font-size: clamp(calc(24px * var(--fs)), 6.5vw, calc(30px * var(--fs)));
       font-weight: 700;
-      line-height: 1.18;
+      line-height: 1.2;
       letter-spacing: -0.02em;
       margin: 0 0 8px;
       color: var(--ink);
@@ -339,13 +359,14 @@
     }
     .phonetic {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
+      font-size: calc(13px * var(--fs));
       color: var(--muted);
     }
     .audio-controls {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .audio-btn {
       border: 1px solid var(--border);
@@ -353,7 +374,7 @@
       color: var(--ink-2);
       border-radius: 999px;
       padding: 5px 11px;
-      font-size: 12px;
+      font-size: calc(12px * var(--fs));
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -368,7 +389,7 @@
     }
     .cambridge-link {
       text-decoration: none;
-      font-size: 12px;
+      font-size: calc(12px * var(--fs));
       color: var(--muted);
       padding: 5px 6px;
     }
@@ -384,7 +405,7 @@
     }
     .sentence-en {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 16.5px;
+      font-size: calc(16.5px * var(--fs));
       line-height: 1.62;
       color: var(--ink);
       margin: 0 0 10px;
@@ -401,12 +422,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .mini-btn {
       border: none;
       background: transparent;
       color: var(--primary);
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--fs));
       font-weight: 700;
       cursor: pointer;
       padding: 4px 2px;
@@ -422,7 +444,7 @@
       opacity: 0;
     }
     .breakdown-drawer.open {
-      max-height: 600px;
+      max-height: 1400px;
       opacity: 1;
     }
     .breakdown-inner {
@@ -441,22 +463,24 @@
       color: var(--primary);
       padding: 9px 13px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: calc(14px * var(--fs));
       font-weight: 700;
+      line-height: 1.45;
     }
     .dim-item {
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: calc(13.5px * var(--fs));
+      line-height: 1.6;
       color: var(--ink-2);
       display: grid;
-      grid-template-columns: 68px 1fr;
+      grid-template-columns: 4.8em 1fr;
       gap: 8px;
     }
     .dim-label {
       font-weight: 700;
       color: var(--muted);
-      font-size: 12px;
+      font-size: calc(12px * var(--fs));
       padding-top: 2px;
+      white-space: nowrap;
     }
 
     .action-dock {
@@ -469,7 +493,7 @@
       border: none;
       border-radius: 16px;
       padding: 15px 14px;
-      font-size: 15px;
+      font-size: calc(15px * var(--fs));
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -490,7 +514,7 @@
     }
     [data-theme="terminal"] .btn-pass { color: #0B1220; }
     .btn-sub {
-      font-size: 11px;
+      font-size: calc(11px * var(--fs));
       font-weight: 500;
       opacity: 0.82;
     }
@@ -499,6 +523,7 @@
       display: flex;
       gap: 8px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
     .chip-btn {
       border: 1px solid var(--border);
@@ -506,7 +531,7 @@
       color: var(--ink-2);
       border-radius: 999px;
       padding: 6px 13px;
-      font-size: 12px;
+      font-size: calc(12px * var(--fs));
       font-weight: 600;
       cursor: pointer;
     }
@@ -517,8 +542,8 @@
     }
     .quiz-prompt {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 18px;
-      line-height: 1.6;
+      font-size: calc(18px * var(--fs));
+      line-height: 1.62;
       color: var(--ink);
       margin: 8px 0 10px;
     }
@@ -532,7 +557,8 @@
       padding: 0 6px;
     }
     .quiz-hint {
-      font-size: 13.5px;
+      font-size: calc(13.5px * var(--fs));
+      line-height: 1.55;
       color: var(--muted);
       margin: 0 0 16px;
     }
@@ -548,7 +574,7 @@
       border: 1px solid var(--border);
       background: var(--card-soft);
       color: var(--ink);
-      font-size: 15px;
+      font-size: calc(15px * var(--fs));
       font-weight: 600;
       font-family: Georgia, "Times New Roman", serif;
       cursor: pointer;
@@ -556,6 +582,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .opt-btn:hover:not(:disabled) {
       border-color: var(--primary);
@@ -578,26 +605,91 @@
     }
     .spell-input {
       flex: 1;
+      min-width: 0;
       padding: 13px 15px;
       border-radius: 14px;
       border: 1.5px solid var(--border);
       background: var(--card-soft);
       color: var(--ink);
-      font-size: 16px;
+      font-size: calc(16px * var(--fs));
       font-family: Georgia, serif;
       outline: none;
     }
     .spell-input:focus { border-color: var(--primary); }
     .quiz-feedback {
       margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
+      padding: 14px 15px;
+      border-radius: 14px;
+      font-size: calc(13.5px * var(--fs));
+      line-height: 1.6;
       display: none;
     }
     .quiz-feedback.show { display: block; }
-    .quiz-feedback.ok { background: var(--success-soft); color: var(--success); }
-    .quiz-feedback.no { background: var(--danger-soft); color: var(--danger); }
+    .quiz-feedback.ok { background: var(--success-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--success) 35%, transparent); }
+    .quiz-feedback.no { background: var(--danger-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
+    .quiz-fb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .quiz-feedback.ok .quiz-fb-title { color: var(--success); font-weight: 700; }
+    .quiz-feedback.no .quiz-fb-title { color: var(--danger); font-weight: 700; }
+    .quiz-fb-example {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: calc(15px * var(--fs));
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin: 8px 0;
+    }
+    .quiz-fb-example mark {
+      background: var(--mark-bg);
+      color: var(--mark-ink);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .quiz-fb-dims {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .quiz-next-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+    .quiz-next-wrap.show { display: block; }
+    .font-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .font-seg-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .font-seg-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
 
     .complete-card {
       text-align: center;
@@ -655,7 +747,7 @@
       padding: 13px 14px;
       border-radius: 14px;
       border: none;
-      font-size: 14px;
+      font-size: calc(14px * var(--fs));
       font-weight: 700;
       cursor: pointer;
       margin-top: 9px;
@@ -771,7 +863,7 @@
       justify-content: space-between;
       align-items: center;
       margin-top: 14px;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--fs));
       color: var(--muted);
     }
     .nav-arrow {
@@ -779,7 +871,7 @@
       background: transparent;
       color: var(--ink-2);
       font-weight: 600;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--fs));
       cursor: pointer;
       padding: 6px 8px;
     }
@@ -802,7 +894,8 @@
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="refresh-btn" title="刷新今日队列">🔄</button>
-      <button class="icon-btn" id="theme-toggle" title="切换视觉主题">🌙 深蓝</button>
+      <button class="icon-btn" id="font-toggle" title="切换标准 / 大号字体">A+</button>
+      <button class="icon-btn" id="theme-toggle" title="切换视觉主题">🌙<span class="theme-label"> 深蓝</span></button>
       <button class="icon-btn" id="settings-open" title="连接 Google Sheet">⚙️</button>
     </div>
   </header>
@@ -845,6 +938,12 @@
     <button class="full-btn primary" id="save-api-btn">保存并立即拉取今日 10 词</button>
     <button class="full-btn secondary" id="reset-demo-btn">重置本轮练习进度</button>
 
+    <label class="field-label" style="margin-top:16px;">界面字号（自适应卡片与解读排版）</label>
+    <div class="font-seg" role="group" aria-label="字体大小选择">
+      <button type="button" class="font-seg-btn" id="font-opt-normal" data-font-opt="normal">标准字号 (A)</button>
+      <button type="button" class="font-seg-btn" id="font-opt-large" data-font-opt="large">大一号字 (A+)</button>
+    </div>
+
     <label class="field-label" style="margin-top:18px;">一键复制后端接口 v2（贴到 Sheet → 扩展程序 → Apps Script）</label>
     <button class="full-btn secondary" id="copy-gas-btn" style="margin-top:4px;">📋 复制 Apps Script v2 完整代码</button>
     <div class="code-snippet" id="gas-preview"></div>
@@ -860,6 +959,7 @@ const SRS_DAYS = [1, 2, 4, 7, 15, 30];
 
 let state = {
   theme: localStorage.getItem('vs_theme') || 'editorial',
+  fontSize: localStorage.getItem('vs_font_size') === 'large' ? 'large' : 'normal',
   apiUrl: localStorage.getItem('vs_api_url') || '',
   mode: 'study',
   quizSubmode: 'cloze',
@@ -951,6 +1051,7 @@ function normalizeItem(item) {
 // ============== INIT ==============
 function init() {
   applyTheme(state.theme);
+  applyFontSize(state.fontSize);
   document.getElementById('gas-preview').textContent = GAS_CODE;
   document.getElementById('api-url-input').value = state.apiUrl;
   bindEvents();
@@ -966,6 +1067,27 @@ function bindEvents() {
     state.theme = state.theme === 'editorial' ? 'terminal' : 'editorial';
     localStorage.setItem('vs_theme', state.theme);
     applyTheme(state.theme);
+  });
+
+  document.getElementById('font-toggle').addEventListener('click', () => {
+    const next = state.fontSize === 'large' ? 'normal' : 'large';
+    setFontSize(next, true);
+  });
+
+  document.querySelectorAll('[data-font-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setFontSize(btn.dataset.fontOpt, true);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && state.mode === 'quiz' && state.quizAnswered) {
+      const modalOpen = document.getElementById('settings-modal').classList.contains('open');
+      if (!modalOpen) {
+        e.preventDefault();
+        advanceToNextCard();
+      }
+    }
   });
 
   document.getElementById('refresh-btn').addEventListener('click', () => {
@@ -1027,12 +1149,36 @@ function applyTheme(t) {
   const btn = document.getElementById('theme-toggle');
   const meta = document.getElementById('theme-color-meta');
   if (t === 'editorial') {
-    btn.textContent = '🌙 深蓝';
+    btn.innerHTML = '🌙<span class="theme-label"> 深蓝</span>';
     meta.content = '#FBF8F3';
   } else {
-    btn.textContent = '☀️ 奶油';
+    btn.innerHTML = '☀️<span class="theme-label"> 奶油</span>';
     meta.content = '#0B1220';
   }
+}
+
+function setFontSize(size, notify = false) {
+  state.fontSize = size === 'large' ? 'large' : 'normal';
+  try { localStorage.setItem('vs_font_size', state.fontSize); } catch (_) {}
+  applyFontSize(state.fontSize);
+  if (notify) {
+    showToast(state.fontSize === 'large' ? '已切换为大一号字体（A+）' : '已恢复标准字体（A）');
+  }
+}
+
+function applyFontSize(size) {
+  const isLarge = size === 'large';
+  document.documentElement.setAttribute('data-font', isLarge ? 'large' : 'normal');
+  const topBtn = document.getElementById('font-toggle');
+  if (topBtn) {
+    topBtn.textContent = isLarge ? 'A大' : 'A+';
+    topBtn.classList.toggle('active', isLarge);
+    topBtn.setAttribute('aria-pressed', String(isLarge));
+  }
+  const optNorm = document.getElementById('font-opt-normal');
+  const optLarge = document.getElementById('font-opt-large');
+  if (optNorm) optNorm.classList.toggle('active', !isLarge);
+  if (optLarge) optLarge.classList.toggle('active', isLarge);
 }
 
 function loadDemoDeck() {
@@ -1095,13 +1241,33 @@ function speakText(text, accent = 'en-GB', btnEl = null) {
 }
 
 // ============== SRS RECORD & WRITE-BACK ==============
-async function recordResult(term, passed) {
+function advanceToNextCard() {
+  state.drawerOpen = false;
+  state.quizAnswered = false;
+  if (Object.keys(state.results).length >= state.deck.length) {
+    renderComplete();
+  } else {
+    let nextIdx = (state.idx + 1) % state.deck.length;
+    for (let step = 0; step < state.deck.length; step++) {
+      const cand = (state.idx + 1 + step) % state.deck.length;
+      if (!state.results[state.deck[cand].term]) {
+        nextIdx = cand;
+        break;
+      }
+    }
+    state.idx = nextIdx;
+    render();
+  }
+}
+
+async function recordResult(term, passed, autoAdvance = true) {
   const cardEl = document.querySelector('.vocab-card');
   if (cardEl) {
     cardEl.classList.add(passed ? 'flash-success' : 'flash-miss');
   }
 
   state.results[term] = passed ? 'pass' : 'miss';
+  updateMetrics();
   const item = state.deck.find(d => d.term === term);
 
   if (state.isLive && state.apiUrl) {
@@ -1122,24 +1288,9 @@ async function recordResult(term, passed) {
     showToast(passed ? `✨ 秒懂！推进至 +${days} 天后复习` : `😅 已记为卡壳，明天优先重现`);
   }
 
-  setTimeout(() => {
-    state.drawerOpen = false;
-    state.quizAnswered = false;
-    if (Object.keys(state.results).length >= state.deck.length) {
-      renderComplete();
-    } else {
-      let nextIdx = (state.idx + 1) % state.deck.length;
-      for (let step = 0; step < state.deck.length; step++) {
-        const cand = (state.idx + 1 + step) % state.deck.length;
-        if (!state.results[state.deck[cand].term]) {
-          nextIdx = cand;
-          break;
-        }
-      }
-      state.idx = nextIdx;
-      render();
-    }
-  }, 300);
+  if (autoAdvance) {
+    setTimeout(advanceToNextCard, 300);
+  }
 }
 
 async function writeDailyLogToSheet() {
@@ -1349,7 +1500,7 @@ function renderQuizCard() {
       <p class="quiz-hint">${escapeHtml(item.translation || '')}</p>
       <div class="spell-input-row">
         <input class="spell-input" id="spell-input" type="text" placeholder="输入英文词组..." autocomplete="off" autocorrect="off" autocapitalize="none" />
-        <button class="icon-btn" style="height:auto;padding:0 16px;background:var(--primary);color:#fff;border:none;" onclick="checkSpelling('${escapeJs(item.term)}')">检验</button>
+        <button class="icon-btn" id="spell-submit-btn" style="height:auto;padding:0 16px;background:var(--primary);color:#fff;border:none;" onclick="checkSpelling('${escapeJs(item.term)}')">检验</button>
       </div>
     `;
   }
@@ -1362,6 +1513,9 @@ function renderQuizCard() {
       </div>
       ${bodyHtml}
       <div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-next-wrap" id="quiz-next-wrap">
+        <button class="full-btn primary" id="quiz-next-btn" onclick="advanceToNextCard()">下一题 →</button>
+      </div>
     </article>
     <div class="nav-footer">
       <button class="nav-arrow" onclick="shiftCard(-1)">← 上一题</button>
@@ -1373,7 +1527,11 @@ function renderQuizCard() {
   const spellInput = document.getElementById('spell-input');
   if (spellInput) {
     spellInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') checkSpelling(item.term);
+      if (e.key === 'Enter' && !state.quizAnswered) {
+        e.preventDefault();
+        e.stopPropagation();
+        checkSpelling(item.term);
+      }
     });
   }
 }
@@ -1382,6 +1540,43 @@ function setQuizSub(sub) {
   state.quizSubmode = sub;
   state.quizAnswered = false;
   renderQuizCard();
+}
+
+function renderQuizFeedback(item, answer, isRight, mode) {
+  const fb = document.getElementById('quiz-feedback');
+  const nextWrap = document.getElementById('quiz-next-wrap');
+  const nextBtn = document.getElementById('quiz-next-btn');
+  const titleText = isRight
+    ? (mode === 'spell' ? '✓ 拼写完美！' : '✓ 精准命中！')
+    : `✕ 正确答案：${escapeHtml(answer)}`;
+
+  const dimsHtml = [
+    item.translation ? `<div class="dim-item"><span class="dim-label">地道句意</span><span>${escapeHtml(item.translation)}</span></div>` : '',
+    item.phrases ? `<div class="dim-item"><span class="dim-label">词组语域</span><span>${escapeHtml(item.phrases)}</span></div>` : '',
+    item.grammar ? `<div class="dim-item"><span class="dim-label">语法拆解</span><span>${escapeHtml(item.grammar)}</span></div>` : '',
+    item.extra_vocab ? `<div class="dim-item"><span class="dim-label">句内生词</span><span>${escapeHtml(item.extra_vocab)}</span></div>` : ''
+  ].filter(Boolean).join('');
+
+  fb.className = 'quiz-feedback show ' + (isRight ? 'ok' : 'no');
+  fb.innerHTML = `
+    <div class="quiz-fb-head">
+      <span class="quiz-fb-title">${titleText}（${escapeHtml(item.cn_anchor)}）</span>
+      <div class="audio-controls">
+        <button class="audio-btn" onclick="speakText('${escapeJs(answer)}', 'en-GB', this)">🇬🇧 听词</button>
+        <button class="audio-btn" onclick="speakText('${escapeJs(item.example)}', 'en-GB', this)">🔊 听句</button>
+      </div>
+    </div>
+    ${mode === 'spell' ? `<div class="quiz-fb-example">${highlightTerm(escapeHtml(item.example), item.term)}</div>` : ''}
+    ${dimsHtml ? `<div class="quiz-fb-dims">${dimsHtml}</div>` : ''}
+  `;
+
+  const isDone = Object.keys(state.results).length >= state.deck.length;
+  if (nextBtn) {
+    nextBtn.textContent = isDone ? '查看本轮总结 🏆' : '下一题 →';
+  }
+  if (nextWrap) {
+    nextWrap.classList.add('show');
+  }
 }
 
 function checkOption(btn, chosen, answer) {
@@ -1399,15 +1594,10 @@ function checkOption(btn, chosen, answer) {
   });
   if (!isRight) btn.classList.add('wrong');
 
-  const fb = document.getElementById('quiz-feedback');
   const item = state.deck[state.idx];
-  fb.className = 'quiz-feedback show ' + (isRight ? 'ok' : 'no');
-  fb.innerHTML = isRight
-    ? `<strong>✓ 精准命中！</strong> ${escapeHtml(item.phrases || item.cn_anchor)}`
-    : `<strong>✕ 正确答案：${escapeHtml(answer)}</strong>（${escapeHtml(item.cn_anchor)}）<br>${escapeHtml(item.phrases || '')}`;
-
+  recordResult(answer, isRight, false);
+  renderQuizFeedback(item, answer, isRight, 'cloze');
   speakText(answer, 'en-GB');
-  setTimeout(() => recordResult(answer, isRight), isRight ? 1100 : 2100);
 }
 
 function checkSpelling(answer) {
@@ -1416,17 +1606,15 @@ function checkSpelling(answer) {
   const val = (input.value || '').trim().toLowerCase();
   if (!val) return;
   state.quizAnswered = true;
+  input.disabled = true;
+  const submitBtn = document.getElementById('spell-submit-btn');
+  if (submitBtn) submitBtn.disabled = true;
 
   const isRight = val === answer.toLowerCase();
-  const fb = document.getElementById('quiz-feedback');
   const item = state.deck[state.idx];
-  fb.className = 'quiz-feedback show ' + (isRight ? 'ok' : 'no');
-  fb.innerHTML = isRight
-    ? `<strong>✓ 拼写完美！</strong> ${escapeHtml(item.example)}`
-    : `<strong>✕ 正确答案：${escapeHtml(answer)}</strong><br>${escapeHtml(item.phrases || '')}`;
-
+  recordResult(answer, isRight, false);
+  renderQuizFeedback(item, answer, isRight, 'spell');
   speakText(answer, 'en-GB');
-  setTimeout(() => recordResult(answer, isRight), isRight ? 1100 : 2200);
 }
 
 function renderComplete() {
