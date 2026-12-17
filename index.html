@@ -349,6 +349,30 @@
       color: var(--ink);
       word-break: break-word;
     }
+    .term-title.speakable {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-radius: 10px;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+    .term-title.speakable:hover, .term-title.speakable.speaking {
+      color: var(--primary);
+    }
+    .term-title.speakable:active { transform: scale(0.985); }
+    .term-speak-icon {
+      font-size: 0.56em;
+      opacity: 0.55;
+      vertical-align: middle;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .term-title.speakable:hover .term-speak-icon,
+    .term-title.speakable.speaking .term-speak-icon {
+      opacity: 1;
+      transform: scale(1.12);
+    }
     .phonetic-row {
       display: flex;
       align-items: center;
@@ -361,6 +385,120 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: calc(13px * var(--fs));
       color: var(--muted);
+    }
+    .phonetic.speakable {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 3px 8px 3px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .phonetic.speakable:hover, .phonetic.speakable.speaking {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+      padding-left: 8px;
+    }
+    .word-tok {
+      cursor: pointer;
+      border-radius: 4px;
+      border-bottom: 1.5px dotted transparent;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      padding: 0 1px;
+    }
+    .word-tok:hover, .word-tok.speaking, .word-tok.active-word {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .term-mark {
+      cursor: pointer;
+      transition: filter 0.14s ease;
+    }
+    .term-mark:hover, .term-mark.speaking {
+      filter: brightness(0.95);
+      outline: 1.5px solid var(--primary);
+    }
+    .word-lookup-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 10px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+      font-size: calc(13px * var(--fs));
+      animation: cardSlideIn 0.18s ease;
+    }
+    .word-lookup-bar.show { display: flex; }
+    .word-lookup-main {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .word-lookup-word {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .word-lookup-ipa {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92em;
+      color: var(--primary);
+    }
+    .word-lookup-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .word-lookup-close {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 5px;
+      line-height: 1;
+    }
+    .quiz-fb-word-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .quiz-fb-title.speakable {
+      cursor: pointer;
+    }
+    .quiz-fb-title.speakable:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .quiz-fb-phonetic {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: calc(12px * var(--fs));
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .quiz-fb-phonetic:hover, .quiz-fb-phonetic.speaking {
+      background: var(--primary-soft);
+      border-color: var(--primary);
     }
     .audio-controls {
       display: flex;
@@ -1219,6 +1357,168 @@ function updateSyncBadge(live, text) {
   document.getElementById('sync-label').textContent = text;
 }
 
+// ============== PHONETIC IPA ENGINE (CACHE + DICTIONARY + DATAMUSE) ==============
+const COMMON_IPA = {
+  a: 'ə', an: 'æn', the: 'ðə', in: 'ɪn', on: 'ɒn', at: 'æt', of: 'əv', to: 'tuː',
+  for: 'fɔː', with: 'wɪð', by: 'baɪ', from: 'frɒm', as: 'æz', is: 'ɪz', are: 'ɑː',
+  was: 'wɒz', were: 'wɜː', be: 'biː', it: 'ɪt', its: 'ɪts', and: 'ænd', or: 'ɔː',
+  but: 'bʌt', not: 'nɒt', up: 'ʌp', out: 'aʊt', off: 'ɒf', down: 'daʊn', over: 'ˈəʊvə',
+  under: 'ˈʌndə', into: 'ˈɪntuː', through: 'θruː', across: 'əˈkrɒs', one: 'wʌn',
+  two: 'tuː', no: 'nəʊ', so: 'səʊ', than: 'ðæn', that: 'ðæt', this: 'ðɪs',
+  has: 'hæz', have: 'hæv', had: 'hæd', can: 'kæn', could: 'kʊd', would: 'wʊd',
+  should: 'ʃʊd', will: 'wɪl', more: 'mɔː', less: 'les', high: 'haɪ', low: 'ləʊ',
+  my: 'maɪ', your: 'jɔː', our: 'aʊə', their: 'ðeə', we: 'wiː', they: 'ðeɪ', you: 'juː'
+};
+
+let phoneticCache = {};
+const phoneticInFlight = {};
+
+(function initPhoneticCache() {
+  RAW_DEMO_DECK.forEach(d => {
+    if (d.term && d.phonetic) phoneticCache[d.term.trim().toLowerCase()] = d.phonetic;
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem('vs_phonetic_cache') || '{}');
+    if (saved && typeof saved === 'object') Object.assign(phoneticCache, saved);
+  } catch (_) {}
+})();
+
+function savePhoneticCache(key, ipa) {
+  if (!key || !ipa) return;
+  phoneticCache[key] = ipa;
+  try {
+    const keys = Object.keys(phoneticCache);
+    if (keys.length > 600) {
+      keys.slice(0, keys.length - 500).forEach(k => delete phoneticCache[k]);
+    }
+    localStorage.setItem('vs_phonetic_cache', JSON.stringify(phoneticCache));
+  } catch (_) {}
+}
+
+function getCachedPhonetic(text) {
+  const key = String(text || '').trim().toLowerCase();
+  if (!key) return '';
+  if (phoneticCache[key]) return phoneticCache[key];
+  if (COMMON_IPA[key]) return `/${COMMON_IPA[key]}/`;
+  return '';
+}
+
+async function fetchSingleWordIpa(rawWord) {
+  const w = String(rawWord || '').toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
+  if (!w) return '';
+  if (phoneticCache[w]) return phoneticCache[w];
+  if (COMMON_IPA[w]) return `/${COMMON_IPA[w]}/`;
+
+  const tryDictApi = async (candidate) => {
+    try {
+      const r = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(candidate)}`);
+      if (!r.ok) return '';
+      const arr = await r.json();
+      if (!Array.isArray(arr) || !arr.length) return '';
+      const ph = arr[0].phonetic || (arr[0].phonetics || []).map(p => p.text).find(Boolean) || '';
+      return ph ? ph.trim() : '';
+    } catch (_) {
+      return '';
+    }
+  };
+
+  const tryDatamuse = async (candidate) => {
+    try {
+      const r = await fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(candidate)}&md=r&ipa=1&max=1`);
+      if (!r.ok) return '';
+      const arr = await r.json();
+      if (!Array.isArray(arr) || !arr.length) return '';
+      if (String(arr[0].word || '').toLowerCase() !== candidate) return '';
+      const tag = (arr[0].tags || []).find(t => t.startsWith('ipa_pron:'));
+      if (!tag) return '';
+      const rawIpa = tag.slice('ipa_pron:'.length).replace(/ɫ/g, 'l').trim();
+      return rawIpa ? `/${rawIpa}/` : '';
+    } catch (_) {
+      return '';
+    }
+  };
+
+  let ipa = await tryDictApi(w);
+  if (!ipa) ipa = await tryDatamuse(w);
+  if (!ipa) {
+    const stems = [];
+    if (w.endsWith('ies') && w.length > 4) stems.push(w.slice(0, -3) + 'y');
+    if (w.endsWith('es') && w.length > 3) stems.push(w.slice(0, -2));
+    if (w.endsWith('s') && w.length > 3) stems.push(w.slice(0, -1));
+    if (w.endsWith('ed') && w.length > 4) stems.push(w.slice(0, -2), w.slice(0, -1));
+    if (w.endsWith('ing') && w.length > 5) stems.push(w.slice(0, -3), w.slice(0, -3) + 'e');
+    for (const s of stems) {
+      ipa = await tryDictApi(s) || await tryDatamuse(s);
+      if (ipa) break;
+    }
+  }
+  if (ipa) savePhoneticCache(w, ipa);
+  return ipa;
+}
+
+async function resolvePhonetic(text) {
+  const key = String(text || '').trim().toLowerCase();
+  if (!key) return '';
+  const cached = getCachedPhonetic(key);
+  if (cached) return cached;
+  if (phoneticInFlight[key]) return phoneticInFlight[key];
+
+  phoneticInFlight[key] = (async () => {
+    const tokens = key.split(/[\s\-/]+/).map(t => t.replace(/^[^a-z']+|[^a-z']+$/g, '')).filter(Boolean);
+    if (!tokens.length) return '';
+    let result = '';
+    if (tokens.length === 1) {
+      result = await fetchSingleWordIpa(tokens[0]);
+    } else {
+      const parts = await Promise.all(tokens.map(t => fetchSingleWordIpa(t)));
+      const cleaned = parts.map(p => p.replace(/^\/|\/$/g, '').trim()).filter(Boolean);
+      if (cleaned.length === tokens.length) {
+        result = `/${cleaned.join(' ')}/`;
+      } else if (cleaned.length > 0) {
+        result = `/${parts.map((p, idx) => (p ? p.replace(/^\/|\/$/g, '').trim() : tokens[idx])).join(' ')}/`;
+      }
+    }
+    if (result) savePhoneticCache(key, result);
+    delete phoneticInFlight[key];
+    return result;
+  })();
+
+  return phoneticInFlight[key];
+}
+
+function hydrateItemPhonetic(item, targetElId) {
+  if (!item || !item.term) return;
+  const cached = item.phonetic || getCachedPhonetic(item.term);
+  if (cached) {
+    item.phonetic = cached;
+    const el = document.getElementById(targetElId);
+    if (el) el.textContent = cached;
+    return;
+  }
+  const termSnapshot = item.term;
+  resolvePhonetic(termSnapshot).then(ipa => {
+    if (!ipa) {
+      const el = document.getElementById(targetElId);
+      if (el && el.dataset.term === termSnapshot) el.textContent = '点击词条试听发音';
+      return;
+    }
+    item.phonetic = ipa;
+    const el = document.getElementById(targetElId);
+    if (el && el.dataset.term === termSnapshot) {
+      el.textContent = ipa;
+    }
+  });
+}
+
+function prewarmDeckPhonetics(startIdx) {
+  for (let offset = 0; offset < 3; offset++) {
+    const item = state.deck[(startIdx + offset) % (state.deck.length || 1)];
+    if (item && !item.phonetic && !getCachedPhonetic(item.term)) {
+      resolvePhonetic(item.term).then(ipa => { if (ipa) item.phonetic = ipa; });
+    }
+  }
+}
+
 // ============== SPEECH SYNTHESIS ==============
 function speakText(text, accent = 'en-GB', btnEl = null) {
   if (!('speechSynthesis' in window)) {
@@ -1238,6 +1538,70 @@ function speakText(text, accent = 'en-GB', btnEl = null) {
     utter.onerror = () => btnEl.classList.remove('speaking');
   }
   window.speechSynthesis.speak(utter);
+}
+
+function tokenizeWordsHtml(escapedSegment) {
+  return escapedSegment.replace(/(&[a-zA-Z0-9#]+;)|([A-Za-z]+(?:['’\-][A-Za-z]+)*)/g, (m, entity, w) => {
+    if (entity) return entity;
+    const safeWord = escapeJs(w);
+    return `<span class="word-tok" data-word="${escapeHtml(w)}" onclick="tapSentenceWord(this, '${safeWord}', event)" title="点击听发音与音标">${w}</span>`;
+  });
+}
+
+function renderInteractiveSentence(sentence, term, barId = 'word-lookup-bar') {
+  const escaped = escapeHtml(sentence || '');
+  if (!term) return tokenizeWordsHtml(escaped);
+  const re = new RegExp(`(${escapeRegex(escapeHtml(term))})`, 'ig');
+  const parts = escaped.split(re);
+  return parts.map((part, i) => {
+    if (i % 2 === 1) {
+      return `<mark class="term-mark" data-bar="${barId}" onclick="tapSentenceWord(this, '${escapeJs(term)}', event)" title="点击朗读核心语块">${part}</mark>`;
+    }
+    return tokenizeWordsHtml(part);
+  }).join('');
+}
+
+function tapSentenceWord(el, word, ev) {
+  if (ev) ev.stopPropagation();
+  const cleanWord = String(word || '').trim();
+  if (!cleanWord) return;
+  document.querySelectorAll('.word-tok.active-word').forEach(n => n.classList.remove('active-word'));
+  if (el && el.classList.contains('word-tok')) el.classList.add('active-word');
+  speakText(cleanWord, 'en-GB', el);
+
+  const barId = (el && el.dataset && el.dataset.bar) || (el && el.closest('[data-bar]') && el.closest('[data-bar]').dataset.bar) || 'word-lookup-bar';
+  const bar = document.getElementById(barId);
+  if (!bar) return;
+
+  const cached = getCachedPhonetic(cleanWord);
+  bar.dataset.word = cleanWord;
+  bar.classList.add('show');
+  bar.innerHTML = `
+    <div class="word-lookup-main" onclick="speakText('${escapeJs(cleanWord)}', 'en-GB', this)" title="点击重听">
+      <span>🔊</span>
+      <span class="word-lookup-word">${escapeHtml(cleanWord)}</span>
+      <span class="word-lookup-ipa" id="${barId}-ipa">${escapeHtml(cached || '查询音标...')}</span>
+    </div>
+    <div class="word-lookup-actions">
+      <button type="button" class="audio-btn" style="padding:3px 8px;" onclick="speakText('${escapeJs(cleanWord)}', 'en-GB', this)">🇬🇧</button>
+      <button type="button" class="audio-btn" style="padding:3px 8px;" onclick="speakText('${escapeJs(cleanWord)}', 'en-US', this)">🇺🇸</button>
+      <button type="button" class="word-lookup-close" aria-label="关闭" onclick="closeWordLookup('${barId}')">✕</button>
+    </div>
+  `;
+
+  if (!cached) {
+    resolvePhonetic(cleanWord).then(ipa => {
+      if (bar.dataset.word !== cleanWord) return;
+      const ipaEl = document.getElementById(`${barId}-ipa`);
+      if (ipaEl) ipaEl.textContent = ipa || '点击发音';
+    });
+  }
+}
+
+function closeWordLookup(barId = 'word-lookup-bar') {
+  const bar = document.getElementById(barId);
+  if (bar) bar.classList.remove('show');
+  document.querySelectorAll('.word-tok.active-word').forEach(n => n.classList.remove('active-word'));
 }
 
 // ============== SRS RECORD & WRITE-BACK ==============
@@ -1392,6 +1756,7 @@ function renderStudyCard() {
     ? `<span class="badge badge-leech">🔥 顽固词</span>` : '';
   const camUrl = `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(item.term.toLowerCase())}`;
   const nextDays = SRS_DAYS[Math.min(item.srs_stage || 0, 5)];
+  const initialIpa = item.phonetic || getCachedPhonetic(item.term) || '加载音标中...';
 
   document.getElementById('stage-area').innerHTML = `
     <article class="vocab-card card-enter">
@@ -1400,10 +1765,15 @@ function renderStudyCard() {
         ${renderStageDots(item.srs_stage || 0)}
       </div>
 
-      <h2 class="term-title">${escapeHtml(item.term)}</h2>
+      <h2 class="term-title speakable" onclick="speakText('${escapeJs(item.term)}', 'en-GB', this)" title="点击朗读词条">
+        <span>${escapeHtml(item.term)}</span>
+        <span class="term-speak-icon" aria-hidden="true">🔊</span>
+      </h2>
 
       <div class="phonetic-row">
-        <span class="phonetic">${escapeHtml(item.phonetic || '点击右侧试听英/美音')}</span>
+        <button type="button" class="phonetic speakable" id="term-phonetic" data-term="${escapeHtml(item.term)}" onclick="speakText('${escapeJs(item.term)}', 'en-GB', this)" title="点击音标朗读">
+          ${escapeHtml(initialIpa)}
+        </button>
         <div class="audio-controls">
           <button class="audio-btn" onclick="speakText('${escapeJs(item.term)}', 'en-GB', this)">🇬🇧 英音</button>
           <button class="audio-btn" onclick="speakText('${escapeJs(item.term)}', 'en-US', this)">🇺🇸 美音</button>
@@ -1412,7 +1782,8 @@ function renderStudyCard() {
       </div>
 
       <div class="sentence-box">
-        <p class="sentence-en">${highlightTerm(escapeHtml(item.example), item.term)}</p>
+        <p class="sentence-en" data-bar="word-lookup-bar">${renderInteractiveSentence(item.example, item.term, 'word-lookup-bar')}</p>
+        <div class="word-lookup-bar" id="word-lookup-bar" aria-live="polite"></div>
         <div class="sentence-tools">
           <button class="mini-btn" onclick="speakText('${escapeJs(item.example)}', 'en-GB', this)">🔊 朗读整句</button>
           <button class="mini-btn" id="toggle-breakdown-btn" onclick="toggleBreakdown()">
@@ -1449,6 +1820,9 @@ function renderStudyCard() {
       <button class="nav-arrow" onclick="shiftCard(1)">跳过 →</button>
     </div>
   `;
+
+  hydrateItemPhonetic(item, 'term-phonetic');
+  prewarmDeckPhonetics(state.idx);
 }
 
 function toggleBreakdown() {
@@ -1468,10 +1842,13 @@ function shiftCard(delta) {
 
 function renderQuizCard() {
   const item = state.deck[state.idx];
-  const maskedSentence = escapeHtml(item.example).replace(
-    new RegExp(escapeRegex(item.term), 'ig'),
-    `<span class="blank-slot" id="blank-slot">________</span>`
-  );
+  const termEsc = escapeHtml(item.term);
+  const maskedParts = escapeHtml(item.example).split(new RegExp(`(${escapeRegex(termEsc)})`, 'ig'));
+  const maskedSentence = maskedParts.map((part, i) =>
+    i % 2 === 1
+      ? `<span class="blank-slot" id="blank-slot">________</span>`
+      : tokenizeWordsHtml(part)
+  ).join('');
 
   const others = state.deck.filter(d => d.term !== item.term);
   const shuffledOthers = others.sort(() => Math.random() - 0.5).slice(0, 3);
@@ -1482,7 +1859,8 @@ function renderQuizCard() {
   let bodyHtml = '';
   if (state.quizSubmode === 'cloze') {
     bodyHtml = `
-      <p class="quiz-prompt">${maskedSentence}</p>
+      <p class="quiz-prompt" data-bar="quiz-word-bar">${maskedSentence}</p>
+      <div class="word-lookup-bar" id="quiz-word-bar" aria-live="polite"></div>
       <p class="quiz-hint">💡 语境提示：${escapeHtml(item.translation || item.cn_anchor)}</p>
       <div class="options-grid">
         ${options.map(opt => `
@@ -1547,8 +1925,9 @@ function renderQuizFeedback(item, answer, isRight, mode) {
   const nextWrap = document.getElementById('quiz-next-wrap');
   const nextBtn = document.getElementById('quiz-next-btn');
   const titleText = isRight
-    ? (mode === 'spell' ? '✓ 拼写完美！' : '✓ 精准命中！')
+    ? (mode === 'spell' ? `✓ 拼写完美：${escapeHtml(answer)}` : `✓ 精准命中：${escapeHtml(answer)}`)
     : `✕ 正确答案：${escapeHtml(answer)}`;
+  const initialIpa = item.phonetic || getCachedPhonetic(answer) || '加载音标...';
 
   const dimsHtml = [
     item.translation ? `<div class="dim-item"><span class="dim-label">地道句意</span><span>${escapeHtml(item.translation)}</span></div>` : '',
@@ -1560,15 +1939,20 @@ function renderQuizFeedback(item, answer, isRight, mode) {
   fb.className = 'quiz-feedback show ' + (isRight ? 'ok' : 'no');
   fb.innerHTML = `
     <div class="quiz-fb-head">
-      <span class="quiz-fb-title">${titleText}（${escapeHtml(item.cn_anchor)}）</span>
+      <div class="quiz-fb-word-wrap">
+        <span class="quiz-fb-title speakable" onclick="speakText('${escapeJs(answer)}', 'en-GB', this)" title="点击朗读词条">${titleText}（${escapeHtml(item.cn_anchor)}）</span>
+        <button type="button" class="quiz-fb-phonetic" id="quiz-fb-phonetic" data-term="${escapeHtml(item.term)}" onclick="speakText('${escapeJs(answer)}', 'en-GB', this)" title="点击音标朗读">${escapeHtml(initialIpa)}</button>
+      </div>
       <div class="audio-controls">
         <button class="audio-btn" onclick="speakText('${escapeJs(answer)}', 'en-GB', this)">🇬🇧 听词</button>
         <button class="audio-btn" onclick="speakText('${escapeJs(item.example)}', 'en-GB', this)">🔊 听句</button>
       </div>
     </div>
-    ${mode === 'spell' ? `<div class="quiz-fb-example">${highlightTerm(escapeHtml(item.example), item.term)}</div>` : ''}
+    ${mode === 'spell' ? `<div class="quiz-fb-example" data-bar="quiz-fb-word-bar">${renderInteractiveSentence(item.example, item.term, 'quiz-fb-word-bar')}</div><div class="word-lookup-bar" id="quiz-fb-word-bar" aria-live="polite"></div>` : ''}
     ${dimsHtml ? `<div class="quiz-fb-dims">${dimsHtml}</div>` : ''}
   `;
+
+  hydrateItemPhonetic(item, 'quiz-fb-phonetic');
 
   const isDone = Object.keys(state.results).length >= state.deck.length;
   if (nextBtn) {
@@ -1584,7 +1968,12 @@ function checkOption(btn, chosen, answer) {
   state.quizAnswered = true;
   const isRight = chosen.toLowerCase() === answer.toLowerCase();
   const slot = document.getElementById('blank-slot');
-  if (slot) slot.textContent = answer;
+  if (slot) {
+    slot.textContent = answer;
+    slot.style.cursor = 'pointer';
+    slot.title = '点击朗读词条';
+    slot.onclick = () => speakText(answer, 'en-GB', slot);
+  }
 
   document.querySelectorAll('.opt-btn').forEach(b => {
     b.disabled = true;
