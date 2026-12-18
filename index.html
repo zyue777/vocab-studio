@@ -2,6 +2,7 @@
 <html lang="zh-CN" data-theme="editorial">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="text-scale" content="scale" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -843,6 +844,28 @@
       gap: 8px;
       margin-top: 6px;
     }
+    .font-seg.three-col {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .speed-chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: calc(11.5px * var(--fs));
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+    .speed-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
     .font-seg-btn {
       padding: 10px 12px;
       border-radius: 12px;
@@ -1116,6 +1139,19 @@
       <button type="button" class="font-seg-btn" id="font-opt-large" data-font-opt="large">大一号字 (A+)</button>
     </div>
 
+    <label class="field-label" style="margin-top:16px;">朗读语速（自然人声 · 保持音高不变形）</label>
+    <div class="font-seg three-col" role="group" aria-label="朗读语速选择">
+      <button type="button" class="font-seg-btn" data-rate-opt="0.75">🐢 慢速 0.75×</button>
+      <button type="button" class="font-seg-btn" data-rate-opt="0.88">🚶 自然 0.88×</button>
+      <button type="button" class="font-seg-btn" data-rate-opt="1">⚡ 常速 1.0×</button>
+    </div>
+
+    <label class="field-label" style="margin-top:14px;">发音引擎</label>
+    <div class="font-seg" role="group" aria-label="发音引擎选择">
+      <button type="button" class="font-seg-btn" data-voice-opt="natural">🎙 自然人声优先</button>
+      <button type="button" class="font-seg-btn" data-voice-opt="system">📱 仅系统语音</button>
+    </div>
+
     <label class="field-label" style="margin-top:18px;">一键复制后端接口 v3.0（贴到 Sheet → 扩展程序 → Apps Script）</label>
     <button class="full-btn secondary" id="copy-gas-btn" style="margin-top:4px;">📋 复制 Apps Script v3.0 完整代码</button>
     <div class="code-snippet" id="gas-preview"></div>
@@ -1135,6 +1171,8 @@ const QUIZ_TOTAL_TARGET = QUIZ_PRO_TARGET + QUIZ_CASUAL_TARGET;
 let state = {
   theme: localStorage.getItem('vs_theme') || 'editorial',
   fontSize: localStorage.getItem('vs_font_size') === 'large' ? 'large' : 'normal',
+  speechRate: Number(localStorage.getItem('vs_speech_rate')) || 0.88,
+  voiceEngine: localStorage.getItem('vs_voice_engine') === 'system' ? 'system' : 'natural',
   apiUrl: localStorage.getItem('vs_api_url') || '',
   mode: 'study',
   quizSubmode: 'cloze',
@@ -1364,6 +1402,7 @@ function calcPreviewDays(item) {
 function init() {
   applyTheme(state.theme);
   applyFontSize(state.fontSize);
+  applySpeechPrefs();
   document.getElementById('gas-preview').textContent = GAS_CODE;
   document.getElementById('api-url-input').value = state.apiUrl;
   bindEvents();
@@ -1389,6 +1428,18 @@ function bindEvents() {
   document.querySelectorAll('[data-font-opt]').forEach(btn => {
     btn.addEventListener('click', () => {
       setFontSize(btn.dataset.fontOpt, true);
+    });
+  });
+
+  document.querySelectorAll('[data-rate-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setSpeechRate(Number(btn.dataset.rateOpt), true);
+    });
+  });
+
+  document.querySelectorAll('[data-voice-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setVoiceEngine(btn.dataset.voiceOpt, true);
     });
   });
 
@@ -1511,6 +1562,47 @@ function applyFontSize(size) {
   const optLarge = document.getElementById('font-opt-large');
   if (optNorm) optNorm.classList.toggle('active', !isLarge);
   if (optLarge) optLarge.classList.toggle('active', isLarge);
+}
+
+const SPEECH_RATE_STEPS = [0.75, 0.88, 1];
+
+function setSpeechRate(rate, notify = false) {
+  const valid = SPEECH_RATE_STEPS.includes(rate) ? rate : 0.88;
+  state.speechRate = valid;
+  try { localStorage.setItem('vs_speech_rate', String(valid)); } catch (_) {}
+  applySpeechPrefs();
+  if (notify) {
+    const lbl = valid === 0.75 ? '🐢 慢速跟读 0.75×' : valid === 1 ? '⚡ 原速 1.0×' : '🚶 自然清晰 0.88×';
+    showToast('朗读语速已切换：' + lbl);
+  }
+}
+
+function cycleSpeechRate() {
+  const idx = SPEECH_RATE_STEPS.indexOf(state.speechRate);
+  const next = SPEECH_RATE_STEPS[(idx + 1) % SPEECH_RATE_STEPS.length];
+  setSpeechRate(next, true);
+}
+
+function setVoiceEngine(engine, notify = false) {
+  state.voiceEngine = engine === 'system' ? 'system' : 'natural';
+  try { localStorage.setItem('vs_voice_engine', state.voiceEngine); } catch (_) {}
+  applySpeechPrefs();
+  if (notify) {
+    showToast(state.voiceEngine === 'natural' ? '🎙 已切换：自然人声优先' : '📱 已切换：仅系统本地语音');
+  }
+}
+
+function applySpeechPrefs() {
+  document.querySelectorAll('[data-rate-opt]').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.rateOpt) === state.speechRate);
+  });
+  document.querySelectorAll('[data-voice-opt]').forEach(b => {
+    b.classList.toggle('active', b.dataset.voiceOpt === state.voiceEngine);
+  });
+  const rateLabel = state.speechRate === 1 ? '1.0×' : `${state.speechRate}×`;
+  document.querySelectorAll('.speed-chip-val').forEach(el => {
+    el.textContent = rateLabel;
+  });
 }
 
 function loadDemoDeck() {
@@ -1722,25 +1814,191 @@ function prewarmDeckPhonetics(startIdx) {
   }
 }
 
-// ============== SPEECH SYNTHESIS ==============
-function speakText(text, accent = 'en-GB', btnEl = null) {
+// ============== NATURAL TTS & SMART VOICE ENGINE ==============
+let activeAudioEl = null;
+let activeSpeakToken = 0;
+
+function stopAllSpeech() {
+  activeSpeakToken++;
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.pause();
+      activeAudioEl.src = '';
+    } catch (_) {}
+    activeAudioEl = null;
+  }
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (_) {}
+  }
+  document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+}
+
+function splitTtsChunks(text, maxLen = 175) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  if (clean.length <= maxLen) return [clean];
+  const chunks = [];
+  let rest = clean;
+  while (rest.length > maxLen) {
+    let cut = -1;
+    const windowStr = rest.slice(0, maxLen);
+    const punct = Math.max(windowStr.lastIndexOf('. '), windowStr.lastIndexOf(', '), windowStr.lastIndexOf('; '), windowStr.lastIndexOf(' — '));
+    if (punct > maxLen * 0.45) cut = punct + 1;
+    else cut = windowStr.lastIndexOf(' ');
+    if (cut <= 0) cut = maxLen;
+    chunks.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) chunks.push(rest);
+  return chunks;
+}
+
+function pickBestSystemVoice(accent) {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+  const target = accent.toLowerCase();
+  const badRe = /compact|espeak|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|organ|trinoids|whisper|zarvox|jester|superstar/i;
+
+  let best = null;
+  let bestScore = -999;
+  voices.forEach(v => {
+    const lang = (v.lang || '').toLowerCase().replace('_', '-');
+    if (!lang.startsWith('en')) return;
+    let score = 0;
+    if (lang === target) score += 100;
+    else if (lang.startsWith(target.slice(0, 5))) score += 85;
+    else if (lang.startsWith('en-')) score += 20;
+
+    const name = v.name || '';
+    if (/natural|neural|online/i.test(name)) score += 60;
+    if (/google uk english|google us english/i.test(name)) score += 50;
+    if (/enhanced|premium|siri/i.test(name)) score += 45;
+    if (/serena|daniel|samantha|ava|allison|alex|karen|moira|oliver|kate|stephanie|arthur|martha/i.test(name)) score += 30;
+    if (badRe.test(name)) score -= 80;
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = v;
+    }
+  });
+  return best;
+}
+
+function speakWithWebSpeech(text, accent, btnEl, token) {
   if (!('speechSynthesis' in window)) {
+    if (btnEl) btnEl.classList.remove('speaking');
     showToast('当前浏览器不支持语音朗读');
     return;
   }
-  window.speechSynthesis.cancel();
+  if (token !== activeSpeakToken) return;
+  try { window.speechSynthesis.cancel(); } catch (_) {}
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = accent;
-  utter.rate = text.split(' ').length > 5 ? 0.94 : 0.9;
-  const voices = window.speechSynthesis.getVoices();
-  const matched = voices.find(v => v.lang.toLowerCase().startsWith(accent.toLowerCase()));
-  if (matched) utter.voice = matched;
-  if (btnEl) {
-    btnEl.classList.add('speaking');
-    utter.onend = () => btnEl.classList.remove('speaking');
-    utter.onerror = () => btnEl.classList.remove('speaking');
-  }
+  utter.rate = state.speechRate || 0.88;
+  utter.pitch = 1.0;
+  const bestVoice = pickBestSystemVoice(accent);
+  if (bestVoice) utter.voice = bestVoice;
+  const done = () => { if (btnEl) btnEl.classList.remove('speaking'); };
+  utter.onend = done;
+  utter.onerror = done;
   window.speechSynthesis.speak(utter);
+}
+
+function playAudioUrl(url, rate, token) {
+  return new Promise((resolve, reject) => {
+    if (token !== activeSpeakToken) { resolve('cancelled'); return; }
+    const audio = new Audio();
+    activeAudioEl = audio;
+    audio.preload = 'auto';
+    audio.src = url;
+    audio.playbackRate = rate;
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
+    if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = true;
+    if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        try { audio.pause(); } catch (_) {}
+        reject(new Error('audio_timeout'));
+      }
+    }, 4500);
+
+    audio.onplaying = () => {
+      audio.playbackRate = rate;
+      clearTimeout(timer);
+    };
+    audio.onended = () => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        if (activeAudioEl === audio) activeAudioEl = null;
+        resolve('ok');
+      }
+    };
+    audio.onerror = () => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        if (activeAudioEl === audio) activeAudioEl = null;
+        reject(new Error('audio_error'));
+      }
+    };
+
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(err => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          if (activeAudioEl === audio) activeAudioEl = null;
+          reject(err);
+        }
+      });
+    }
+  });
+}
+
+async function speakText(text, accent = 'en-GB', btnEl = null) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  stopAllSpeech();
+  const token = activeSpeakToken;
+  if (btnEl) btnEl.classList.add('speaking');
+
+  if (state.voiceEngine === 'system') {
+    speakWithWebSpeech(clean, accent, btnEl, token);
+    return;
+  }
+
+  const rate = state.speechRate || 0.88;
+  const tl = accent === 'en-US' ? 'en-US' : 'en-GB';
+  const chunks = splitTtsChunks(clean, 175);
+
+  try {
+    for (const chunk of chunks) {
+      if (token !== activeSpeakToken) return;
+      const gttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${tl}&client=tw-ob&q=${encodeURIComponent(chunk)}`;
+      try {
+        await playAudioUrl(gttsUrl, rate, token);
+      } catch (err) {
+        // 单词级备选：有道词典真人发音 MP3
+        if (chunks.length === 1 && /^[A-Za-z]+$/.test(chunk)) {
+          const ydType = accent === 'en-US' ? 2 : 1;
+          const ydUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(chunk)}&type=${ydType}`;
+          await playAudioUrl(ydUrl, rate, token);
+        } else {
+          throw err;
+        }
+      }
+    }
+    if (token === activeSpeakToken && btnEl) btnEl.classList.remove('speaking');
+  } catch (_) {
+    if (token !== activeSpeakToken) return;
+    speakWithWebSpeech(clean, accent, btnEl, token);
+  }
 }
 
 function tokenizeWordsHtml(escapedSegment) {
@@ -2143,7 +2401,12 @@ function renderStudyCard() {
         <p class="sentence-en" data-bar="word-lookup-bar">${renderInteractiveSentence(item.example, item.term, 'word-lookup-bar')}</p>
         <div class="word-lookup-bar" id="word-lookup-bar" aria-live="polite"></div>
         <div class="sentence-tools">
-          <button class="mini-btn" onclick="speakText('${escapeJs(item.example)}', 'en-GB', this)">🔊 朗读整句</button>
+          <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button class="mini-btn" onclick="speakText('${escapeJs(item.example)}', 'en-GB', this)">🔊 朗读整句</button>
+            <button type="button" class="speed-chip" onclick="cycleSpeechRate()" title="点此切换朗读语速（0.75× / 0.88× / 1.0×）">
+              <span>语速</span><span class="speed-chip-val">${state.speechRate === 1 ? '1.0×' : state.speechRate + '×'}</span>
+            </button>
+          </div>
           <button class="mini-btn" id="toggle-breakdown-btn" onclick="toggleBreakdown()">
             ${state.drawerOpen ? '收起中文解读 ▲' : '展开四维中文解读 ▼'}
           </button>
@@ -2334,6 +2597,7 @@ function renderQuizFeedback(item, answer, isRight, mode) {
       <div class="audio-controls">
         <button class="audio-btn" onclick="speakText('${escapeJs(answer)}', 'en-GB', this)">🇬🇧 听词</button>
         <button class="audio-btn" onclick="speakText('${escapeJs(item.example)}', 'en-GB', this)">🔊 听句</button>
+        <button type="button" class="speed-chip" onclick="cycleSpeechRate()" title="切换语速"><span class="speed-chip-val">${state.speechRate === 1 ? '1.0×' : state.speechRate + '×'}</span></button>
       </div>
     </div>
     ${mode === 'spell' ? `<div class="quiz-fb-example" data-bar="quiz-fb-word-bar">${renderInteractiveSentence(item.example, item.term, 'quiz-fb-word-bar')}</div><div class="word-lookup-bar" id="quiz-fb-word-bar" aria-live="polite"></div>` : ''}
