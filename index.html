@@ -1196,7 +1196,9 @@ let state = {
   stats: { totalTerms: 79, masteredCount: 0, streak: Number(localStorage.getItem('vs_streak') || 1), reviewCount: 0, newCount: 0 },
   quizAnswered: false,
   isLive: false,
-  logSaved: false
+  logSaved: false,
+  todayStr: '',
+  manualReset: false
 };
 
 // ============== SMART 4-DIMENSIONAL NOTES PARSER ==============
@@ -1274,10 +1276,151 @@ function normalizeItem(item) {
     extra_vocab: parsed.extra_vocab,
     raw_notes: item.notes || '',
     srs_stage: stage,
+    next_review: item.next_review || '',
     wrong_count: wrong,
     status: item.status || 'Active',
     queue_type: qType
   };
+}
+
+// ============== DAILY PROGRESS PERSISTENCE (SAME-DEVICE + CROSS-DEVICE) ==============
+const PROGRESS_STORAGE_KEY = 'vs_daily_progress_v1';
+
+function getLocalTodayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getProgressScopeKey() {
+  return state.isLive && state.apiUrl ? state.apiUrl : '__demo__';
+}
+
+function saveDailyProgress() {
+  try {
+    const payload = {
+      date: state.todayStr || getLocalTodayStr(),
+      scope: getProgressScopeKey(),
+      manualReset: Boolean(state.manualReset),
+      queueFilter: state.queueFilter,
+      mode: state.mode,
+      quizSubmode: state.quizSubmode,
+      results: state.results,
+      firstAttempt: state.firstAttempt,
+      requeuedTerms: state.requeuedTerms,
+      sheetMissSent: state.sheetMissSent,
+      sessionQueue: state.sessionQueue,
+      idx: state.idx,
+      quizBatchTerms: state.quizBatch.map(d => d.term),
+      quizQueue: state.quizQueue,
+      quizIdx: state.quizIdx,
+      quizResults: state.quizResults,
+      quizFirstAttempt: state.quizFirstAttempt,
+      quizRequeued: state.quizRequeued,
+      quizHistory: state.quizHistory,
+      logSaved: state.logSaved
+    };
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {}
+}
+
+function clearDailyProgress(markManualReset = false) {
+  state.manualReset = Boolean(markManualReset);
+  if (markManualReset) {
+    saveDailyProgress();
+  } else {
+    try { localStorage.removeItem(PROGRESS_STORAGE_KEY); } catch (_) {}
+  }
+}
+
+function restoreDailyProgress(todayStr) {
+  state.todayStr = todayStr || getLocalTodayStr();
+  state.manualReset = false;
+  const deckMap = {};
+  state.deck.forEach(d => { deckMap[d.term] = d; });
+  const scope = getProgressScopeKey();
+
+  let saved = null;
+  try {
+    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.date === state.todayStr && parsed.scope === scope) {
+        saved = parsed;
+      }
+    }
+  } catch (_) {}
+
+  // 1. 恢复本机当日断点（若存在）
+  if (saved) {
+    state.manualReset = Boolean(saved.manualReset);
+    state.queueFilter = ['all', 'review', 'new'].includes(saved.queueFilter) ? saved.queueFilter : 'all';
+    state.results = {};
+    Object.entries(saved.results || {}).forEach(([t, v]) => { if (deckMap[t]) state.results[t] = v; });
+    state.firstAttempt = {};
+    Object.entries(saved.firstAttempt || {}).forEach(([t, v]) => { if (deckMap[t]) state.firstAttempt[t] = v; });
+    state.requeuedTerms = {};
+    Object.entries(saved.requeuedTerms || {}).forEach(([t, v]) => { if (deckMap[t] && v) state.requeuedTerms[t] = true; });
+    state.sheetMissSent = {};
+    Object.entries(saved.sheetMissSent || {}).forEach(([t, v]) => { if (deckMap[t] && v) state.sheetMissSent[t] = true; });
+    state.logSaved = Boolean(saved.logSaved);
+    state.quizHistory = (saved.quizHistory || []).filter(t => Boolean(deckMap[t]));
+    state.quizResults = {};
+    Object.entries(saved.quizResults || {}).forEach(([t, v]) => { if (deckMap[t]) state.quizResults[t] = v; });
+    state.quizFirstAttempt = {};
+    Object.entries(saved.quizFirstAttempt || {}).forEach(([t, v]) => { if (deckMap[t]) state.quizFirstAttempt[t] = v; });
+    state.quizRequeued = {};
+    Object.entries(saved.quizRequeued || {}).forEach(([t, v]) => { if (deckMap[t] && v) state.quizRequeued[t] = true; });
+    const savedQuizBatch = (saved.quizBatchTerms || []).map(t => deckMap[t]).filter(Boolean);
+    if (savedQuizBatch.length > 0) {
+      state.quizBatch = savedQuizBatch;
+      const savedQuizQueue = (saved.quizQueue || []).filter(t => Boolean(deckMap[t]) && !state.quizResults[t]);
+      state.quizQueue = savedQuizQueue;
+      state.quizIdx = Math.min(Number(saved.quizIdx || 0), Math.max(0, state.quizQueue.length - 1));
+    }
+  }
+
+  // 2. 跨设备自动同步：直连模式下，若词条在 Google Sheet 中 next_review > 今天（已在手机/另一设备刷过），自动计入已完成（尊重手动重置与本机待回炉）
+  let syncedFromSheet = 0;
+  if (state.isLive && !state.manualReset) {
+    state.deck.forEach(item => {
+      if (item.next_review && item.next_review > state.todayStr && !state.requeuedTerms[item.term]) {
+        if (!state.results[item.term]) {
+          state.results[item.term] = 'pass';
+          syncedFromSheet++;
+        }
+        if (!state.firstAttempt[item.term]) {
+          state.firstAttempt[item.term] = 'pass';
+        }
+      }
+    });
+  }
+
+  // 3. 重建未完成的 sessionQueue（保留本机原有的回炉位置与剩余顺序）
+  const subset = getFilteredDeck(state.queueFilter);
+  const subsetSet = new Set(subset.map(d => d.term));
+  if (saved && Array.isArray(saved.sessionQueue) && saved.sessionQueue.length > 0) {
+    const kept = saved.sessionQueue.filter(t => subsetSet.has(t) && !state.results[t]);
+    const keptSet = new Set(kept);
+    subset.forEach(d => {
+      if (!state.results[d.term] && !keptSet.has(d.term)) kept.push(d.term);
+    });
+    state.sessionQueue = kept;
+    state.idx = Math.min(Number(saved.idx || 0), Math.max(0, state.sessionQueue.length - 1));
+  } else {
+    state.sessionQueue = subset.filter(d => !state.results[d.term]).map(d => d.term);
+    state.idx = 0;
+  }
+
+  state.drawerOpen = false;
+  state.quizAnswered = false;
+  state.pendingQuizAdvance = null;
+  saveDailyProgress();
+
+  const resumedDone = Object.keys(state.results).length;
+  return { resumedDone, syncedFromSheet, hadLocalCheckpoint: Boolean(saved) };
 }
 
 function getFilteredDeck(filter = state.queueFilter) {
@@ -1339,6 +1482,7 @@ function buildQuizBatch(avoidHistory = true) {
   state.quizRequeued = {};
   state.quizAnswered = false;
   state.pendingQuizAdvance = null;
+  saveDailyProgress();
 }
 
 function drawNextQuizBatch(notify = true) {
@@ -1378,6 +1522,7 @@ function rebuildSessionQueue(resetProgress = false) {
 function setQueueFilter(filter) {
   state.queueFilter = filter;
   rebuildSessionQueue(false);
+  saveDailyProgress();
   render();
 }
 
@@ -1507,6 +1652,7 @@ function bindEvents() {
 
   document.getElementById('rebuild-queue-btn').addEventListener('click', () => {
     modal.classList.remove('open');
+    clearDailyProgress(false);
     if (state.apiUrl) {
       fetchLiveDeck(true);
     } else {
@@ -1517,9 +1663,10 @@ function bindEvents() {
 
   document.getElementById('reset-demo-btn').addEventListener('click', () => {
     rebuildSessionQueue(true);
+    clearDailyProgress(true);
     modal.classList.remove('open');
     render();
-    showToast('已重置本轮进度');
+    showToast('已重置本轮进度（从第 1 词重新开始）');
   });
 
   document.getElementById('copy-gas-btn').addEventListener('click', () => {
@@ -1615,7 +1762,11 @@ function loadDemoDeck() {
   }));
   state.queueFilter = 'all';
   rebuildSessionQueue(true);
+  const info = restoreDailyProgress(getLocalTodayStr());
   updateSyncBadge(false, '演示模式 · 4 复习 + 6 新学');
+  if (info.resumedDone > 0) {
+    showToast(`已续接今日进度：已完成 ${info.resumedDone} / ${state.deck.length} 词 ✓`);
+  }
   render();
 }
 
@@ -1632,12 +1783,24 @@ async function fetchLiveDeck(forceRebuild = false) {
     state.deck = (data.queue || []).map(normalizeItem);
     state.queueFilter = 'all';
     rebuildSessionQueue(true);
+    if (forceRebuild) {
+      clearDailyProgress(false);
+    }
+    const todayStr = data.today || getLocalTodayStr();
+    const info = forceRebuild
+      ? (state.todayStr = todayStr, state.manualReset = false, saveDailyProgress(), { resumedDone: 0, syncedFromSheet: 0 })
+      : restoreDailyProgress(todayStr);
+
     const revN = state.deck.filter(d => d.queue_type === 'Review').length;
     const newN = state.deck.filter(d => d.queue_type === 'New').length;
-    updateSyncBadge(true, `已直连 · ${data.today || '今日'}（复${revN} + 新${newN}）`);
-    showToast(forceRebuild
-      ? `已重算今日队列：复习 ${revN} + 新学 ${newN} 词 ✓`
-      : `已同步今日 ${state.deck.length} 词（复习 ${revN} · 新学 ${newN}）✓`);
+    updateSyncBadge(true, `已直连 · ${todayStr}（复${revN} + 新${newN}）`);
+    if (forceRebuild) {
+      showToast(`已重算今日队列：复习 ${revN} + 新学 ${newN} 词 ✓`);
+    } else if (info.resumedDone > 0) {
+      showToast(`已自动续接今日进度：已完成 ${info.resumedDone} / ${state.deck.length} 词 ✓`);
+    } else {
+      showToast(`已同步今日 ${state.deck.length} 词（复习 ${revN} · 新学 ${newN}）✓`);
+    }
     render();
   } catch (err) {
     console.error(err);
@@ -2083,6 +2246,7 @@ function applyQueueStep(term, rating) {
   } else {
     if (state.idx >= state.sessionQueue.length) state.idx = 0;
   }
+  saveDailyProgress();
 }
 
 function advanceToNextCard() {
@@ -2093,6 +2257,7 @@ function advanceToNextCard() {
   }
   state.drawerOpen = false;
   state.quizAnswered = false;
+  saveDailyProgress();
   render();
 }
 
@@ -2193,6 +2358,7 @@ async function recordResult(term, ratingOrPassed, autoAdvance = true) {
   }
 
   updateMetrics();
+  saveDailyProgress();
 
   if (autoAdvance) {
     setTimeout(() => {
@@ -2239,6 +2405,7 @@ async function writeDailyLogToSheet() {
       state.logSaved = true;
       state.stats.streak = Math.max(1, Number(state.stats.streak || 0) + (res.mode === 'appended' ? 1 : 0));
       updateMetrics();
+      saveDailyProgress();
       if (btn) btn.textContent = `✅ 已写入 Daily_Log（${res.logged}）`;
       showToast('今日课程日志已同步写入 Daily_Log ✓');
     } else {
@@ -2473,6 +2640,7 @@ function shiftCard(delta) {
   }
   state.drawerOpen = false;
   state.quizAnswered = false;
+  saveDailyProgress();
   render();
 }
 
